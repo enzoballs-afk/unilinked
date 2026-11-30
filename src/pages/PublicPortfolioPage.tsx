@@ -158,7 +158,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ initia
             {/* Avatar & basic info */}
             <div className="relative">
               {profile.avatar_url ? (
-                <img src={profile.avatar_url} alt={profile.full_name} className="h-24 w-24 -mt-12 rounded-2xl border-2 border-[#060911] ring-1 ring-white/15 object-cover" />
+                <img src={profile.avatar_url} alt={profile.full_name} className="h-28 w-28 -mt-14 rounded-2xl border-2 border-[#060911] ring-1 ring-white/15 object-cover" />
               ) : (
                 <div className="h-24 w-24 -mt-12 rounded-2xl border-2 border-[#060911] ring-1 ring-white/15 bg-white/5 flex items-center justify-center text-white text-lg font-medium">
                   {profile.full_name?.[0] ?? 'U'}
@@ -166,13 +166,13 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ initia
               )}
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{profile.full_name}</h1>
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">{profile.full_name}</h1>
               <p className="text-sm text-slate-300 mt-1">{profile.professional_title}</p>
-              <div className="flex flex-wrap items-center text-xs text-slate-400 mt-2 space-x-2">
+              <div className="flex flex-wrap items-center text-sm text-slate-400 mt-2 space-x-2">
                 {profile.university && (
                   <span className="flex items-center space-x-1">
                     <GraduationCap className="h-3 w-3" />
-                    <span>{profile.university}{profile.university_group ? ` – ${profile.university_group}` : ''}</span>
+                    <span>{profile.university}</span>
                   </span>
                 )}
                 {(profile.course || profile.year_level) && (
@@ -192,7 +192,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ initia
             {/* Action buttons */}
             <div className="flex space-x-2">
               {(!user || (user && user.id !== profile.id)) && (
-                <button onClick={handleMessageClick} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
+                <button onClick={handleMessageClick} className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-medium text-[#060911] hover:bg-slate-200">
                   <MessageCircle className="h-4 w-4" /> Message
                 </button>
               )}

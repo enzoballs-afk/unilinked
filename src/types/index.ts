@@ -11,7 +11,7 @@ export type ModalType =
 
 export type PortfolioTheme = 'navy' | 'porcelain' | 'carbon';
 
-export type UniversityGroup = 'UAAP' | 'U-Belt' | 'Other PH Universities';
+export type UniversityGroup = 'University' | 'U-Belt' | 'Other PH Universities';
 
 export interface UniversityInfo {
   id: string;

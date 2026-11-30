@@ -30,7 +30,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal }) => {
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300">
             <GraduationCap className="h-3.5 w-3.5 text-sky-300" />
-            <span>Built for UAAP, U-Belt &amp; Philippine University Students</span>
+            <span>Built for universities, U-Belt &amp; Philippine University Students</span>
           </div>
 
           <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl lg:text-[3.15rem] lg:leading-[1.1]">

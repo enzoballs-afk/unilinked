@@ -15,7 +15,7 @@ export const CampusCommunitiesSection: React.FC = () => {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Campus Communities"
-          title="Connect across UAAP, U-Belt, and Philippine campuses."
+          title="Connect across universities, U-Belt, and Philippine campuses."
           subtitle="Discover student developers, designers, org leaders, and collaborators by university, course, or shared interests."
         />
 
