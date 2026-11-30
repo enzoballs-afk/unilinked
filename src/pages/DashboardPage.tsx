@@ -1,5 +1,6 @@
+// Dashboard page with Messages tab integration
 import { MessageSquare } from 'lucide-react';
-import { fetchConversationThreads, subscribeToMessages } from '../lib/messageService';
+import { fetchConversationThreads } from '../lib/messageService';
 import { ChatDrawer } from '../components/ui/ChatDrawer';
 import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
@@ -15,10 +16,7 @@ import {
 } from 'lucide-react';
 import { AccountSettingsTab } from '../components/dashboard/AccountSettingsTab';
 import { NfcCardsTab } from '../components/dashboard/NfcCardsTab';
-import {
-  OverviewTab,
-  type DashboardTab,
-} from '../components/dashboard/OverviewTab';
+import { OverviewTab, type DashboardTab } from '../components/dashboard/OverviewTab';
 import { PortfolioEditorTab } from '../components/dashboard/PortfolioEditorTab';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { Toast } from '../components/ui/Toast';
@@ -28,46 +26,101 @@ import {
   fetchOwnDashboardData,
   upsertOwnProfile,
 } from '../lib/portfolioService';
-import type {
-  NfcCardRecord,
-  ProfileRecord,
-  ProjectRecord,
-} from '../types';
+import type { NfcCardRecord, ProfileRecord, ProjectRecord } from '../types';
 
 export const DashboardPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const { user, signOut } = useAuth();
-  // Add new Messages tab
+
+  // Message threads state
   const [threads, setThreads] = useState<Array<{ otherUserId: string; lastMessage: any; unreadCount: number }>>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedThreadId, setSelectedThreadId] = useState<string>('');
 
-  // Load conversation threads on mount and when user changes
+  // Load conversation threads and subscribe to realtime updates
   useEffect(() => {
     if (!user) return;
-    void (async () => {
+    const load = async () => {
       const conv = await fetchConversationThreads();
       setThreads(conv);
-    })();
-    // Subscribe to realtime updates for messages involving the current user
-    const channel = supabase
+    };
+    void load();
+
+    const channel = supabase!
       .channel('public:messages')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => {
-        // Refresh threads on any change
-        void (async () => {
-          const conv = await fetchConversationThreads();
-          setThreads(conv);
-        })();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => {
+        void load();
       })
       .subscribe();
     return () => {
-      supabase.removeChannel(channel);
+      supabase!.removeChannel(channel);
     };
   }, [user]);
 
-  
+  const [profile, setProfile] = useState<ProfileRecord | null>(null);
+  const [projects, setProjects] = useState<ProjectRecord[]>([]);
+  const [cards, setCards] = useState<NfcCardRecord[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [togglingPublish, setTogglingPublish] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
-  // Render Messages tab content
+  const loadDashboard = useCallback(async () => {
+    if (!user) return;
+    try {
+      setLoadingData(true);
+      setErrorMsg(null);
+      const data = await fetchOwnDashboardData(user.id);
+      setProfile(data.profile);
+      setProjects(data.projects);
+      setCards(data.cards);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to load dashboard data from Supabase.');
+    } finally {
+      setLoadingData(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  // Toast auto‑dismiss
+  useEffect(() => {
+    if (!toastMsg) return;
+    const timer = window.setTimeout(() => setToastMsg(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [toastMsg]);
+
+  const handleTogglePublish = async () => {
+    if (!user || !profile) return;
+    try {
+      setTogglingPublish(true);
+      const updated = await upsertOwnProfile(user.id, { is_published: !profile.is_published });
+      setProfile(updated);
+      setToastMsg(updated.is_published ? 'Your portfolio is now published live.' : 'Your portfolio has been switched to Draft.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Could not update publish status.');
+    } finally {
+      setTogglingPublish(false);
+    }
+  };
+
+  const handleCopyLink = (url: string) => {
+    navigator.clipboard.writeText(url);
+    setToastMsg('Copied portfolio link to clipboard.');
+  };
+
+  const completion = calculateProfileCompletion(profile, projects, cards);
+
+  const tabs: { id: DashboardTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="h-4 w-4" /> },
+    { id: 'editor', label: 'Edit Portfolio', icon: <Pencil className="h-4 w-4" /> },
+    { id: 'nfc', label: 'NFC Cards', icon: <Nfc className="h-4 w-4" /> },
+    { id: 'settings', label: 'Account Settings', icon: <Settings className="h-4 w-4" /> },
+    { id: 'messages', label: 'Messages', icon: <MessageSquare className="h-4 w-4" /> },
+  ];
+
   const renderMessagesTab = () => (
     <div className="space-y-4">
       {threads.length === 0 && (
@@ -83,7 +136,6 @@ export const DashboardPage: React.FC = () => {
             setDrawerOpen(true);
           }}
         >
-          {/* Placeholder avatar */}
           <div className="h-10 w-10 flex-shrink-0 rounded-full bg-slate-600" />
           <div className="flex-1 text-left">
             <p className="font-medium text-slate-100">{thread.otherUserId}</p>
@@ -104,101 +156,9 @@ export const DashboardPage: React.FC = () => {
     </div>
   );
 
-  // Existing component code continues below (no change to other parts)
-
-  const [profile, setProfile] = useState<ProfileRecord | null>(null);
-  const [projects, setProjects] = useState<ProjectRecord[]>([]);
-  const [cards, setCards] = useState<NfcCardRecord[]>([]);
-  const [loadingData, setLoadingData] = useState(true);
-  const [togglingPublish, setTogglingPublish] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-
-  const loadDashboard = useCallback(async () => {
-    if (!user) return;
-    try {
-      setLoadingData(true);
-      setErrorMsg(null);
-      const data = await fetchOwnDashboardData(user.id);
-      setProfile(data.profile);
-      setProjects(data.projects);
-      setCards(data.cards);
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'Failed to load dashboard data from Supabase.'
-      );
-    } finally {
-      setLoadingData(false);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard]);
-
-  useEffect(() => {
-    if (!toastMsg) return;
-    const timer = window.setTimeout(() => setToastMsg(null), 3200);
-    return () => window.clearTimeout(timer);
-  }, [toastMsg]);
-
-  const handleTogglePublish = async () => {
-    if (!user || !profile) return;
-    try {
-      setTogglingPublish(true);
-      const updated = await upsertOwnProfile(user.id, {
-        is_published: !profile.is_published,
-      });
-      setProfile(updated);
-      setToastMsg(
-        updated.is_published
-          ? 'Your portfolio is now published live.'
-          : 'Your portfolio has been switched to Draft.'
-      );
-    } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : 'Could not update publish status.'
-      );
-    } finally {
-      setTogglingPublish(false);
-    }
-  };
-
-  const handleCopyLink = (url: string) => {
-    navigator.clipboard.writeText(url);
-    setToastMsg('Copied portfolio link to clipboard.');
-  };
-
-  const completion = calculateProfileCompletion(profile, projects, cards);
-
-  const tabs: { id: DashboardTab; label: string; icon: React.ReactNode }[] = [
-    {
-      id: 'overview',
-      label: 'Overview',
-      icon: <LayoutDashboard className="h-4 w-4" />,
-    },
-    {
-      id: 'editor',
-      label: 'Edit Portfolio',
-      icon: <Pencil className="h-4 w-4" />,
-    },
-    {
-      id: 'nfc',
-      label: 'NFC Cards',
-      icon: <Nfc className="h-4 w-4" />,
-    },
-    {
-      id: 'settings',
-      label: 'Account Settings',
-      icon: <Settings className="h-4 w-4" />,
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-[#060911] text-slate-100">
-      {/* Top Bar */}
+      {/* Header */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#060911]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-4">
@@ -212,14 +172,10 @@ export const DashboardPage: React.FC = () => {
 
           <div className="flex items-center gap-2.5">
             {profile && (
-  
+              <>
                 <button
                   type="button"
-                  onClick={() =>
-                    handleCopyLink(
-                      `${window.location.origin}/u/${profile.username}`
-                    )
-                  }
+                  onClick={() => handleCopyLink(`${window.location.origin}/u/${profile.username}`)}
                   className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-white/[0.09] sm:inline-flex"
                 >
                   Copy Link
@@ -248,7 +204,7 @@ export const DashboardPage: React.FC = () => {
       </header>
 
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Sub-Navigation Tabs */}
+        {/* Tab navigation */}
         <div className="mb-8 flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-4">
           {tabs.map((tab) => (
             <button
@@ -256,9 +212,7 @@ export const DashboardPage: React.FC = () => {
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-medium transition sm:text-sm ${
-                activeTab === tab.id
-                  ? 'bg-white text-[#060911]'
-                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
+                activeTab === tab.id ? 'bg-white text-[#060911]' : 'text-slate-400 hover:bg-white/[0.05] hover:text-white'
               }`}
             >
               {tab.icon}
@@ -283,16 +237,13 @@ export const DashboardPage: React.FC = () => {
           <div className="surface-panel rounded-2xl p-6 text-sm text-slate-300">
             <p className="font-semibold text-white">Profile record not found</p>
             <p className="mt-1 text-slate-400">
-              Ensure the database schema migration in{' '}
-              <code className="font-mono">supabase/migrations/001_initial_schema.sql</code>{' '}
-              has been applied in Supabase.
+              Ensure the database schema migration in <code className="font-mono">supabase/migrations/001_initial_schema.sql</code> has been applied in Supabase.
             </p>
           </div>
         ) : (
           <>
-                    {activeTab === 'messages' && (
-          renderMessagesTab()
-        )}
+            {activeTab === 'messages' && renderMessagesTab()}
+            {activeTab === 'overview' && (
               <OverviewTab
                 profile={profile}
                 projects={projects}
@@ -304,7 +255,6 @@ export const DashboardPage: React.FC = () => {
                 onCopyLink={handleCopyLink}
               />
             )}
-
             {activeTab === 'editor' && user && (
               <PortfolioEditorTab
                 userId={user.id}
@@ -317,7 +267,6 @@ export const DashboardPage: React.FC = () => {
                 onNotify={setToastMsg}
               />
             )}
-
             {activeTab === 'nfc' && (
               <NfcCardsTab
                 profile={profile}
@@ -325,15 +274,12 @@ export const DashboardPage: React.FC = () => {
                 onCardsUpdated={(nextCards) => {
                   setCards(nextCards);
                   if (!nextCards.some((c) => c.status === 'active')) {
-                    setProfile((prev) =>
-                      prev ? { ...prev, is_published: false } : prev
-                    );
+                    setProfile((prev) => (prev ? { ...prev, is_published: false } : prev));
                   }
                 }}
                 onNotify={setToastMsg}
               />
             )}
-
             {activeTab === 'settings' && (
               <AccountSettingsTab
                 profile={profile}
@@ -344,6 +290,8 @@ export const DashboardPage: React.FC = () => {
           </>
         )}
       </main>
+
+      <ChatDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} otherUserId={selectedThreadId} />
 
       <Toast message={toastMsg} onDismiss={() => setToastMsg(null)} />
     </div>

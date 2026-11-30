@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { fetchConversation, sendMessage, markConversationAsRead, subscribeToMessages } from '../lib/messageService';
-import type { MessageRecord } from '../types';
+import { fetchConversation, sendMessage, markConversationAsRead, subscribeToMessages } from '../../lib/messageService';
+import type { MessageRecord } from '../../types';
 
 interface ChatDrawerProps {
   isOpen: boolean;
@@ -14,7 +14,7 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({ isOpen, onClose, otherUs
   const [messages, setMessages] = useState<MessageRecord[]>([]);
   const [input, setInput] = useState('');
 
-  // Load conversation when drawer opens
+  // Subscribe to realtime updates
   useEffect(() => {
     if (!isOpen) return;
     let isMounted = true;
@@ -23,21 +23,24 @@ export const ChatDrawer: React.FC<ChatDrawerProps> = ({ isOpen, onClose, otherUs
       if (isMounted) setMessages(conv);
       // mark as read on open
       await markConversationAsRead(otherUserId);
+      const channel = await subscribeToMessages((payload: any) => {
+        const newMsg = payload.new as MessageRecord;
+        // Only handle messages that belong to this conversation
+        if (
+          (newMsg.sender_id === otherUserId && newMsg.receiver_id === payload?.old?.receiver_id) ||
+          (newMsg.receiver_id === otherUserId && newMsg.sender_id === payload?.old?.sender_id)
+        ) {
+          setMessages((prev) => [newMsg, ...prev]);
+        }
+      });
+      return () => {
+        isMounted = false;
+        if (channel) channel.unsubscribe?.();
+      };
     })();
-    // Subscribe to realtime updates
-    const channel = subscribeToMessages((payload: any) => {
-      const newMsg = payload.new as MessageRecord;
-      // Only handle messages that belong to this conversation
-      if (
-        (newMsg.sender_id === otherUserId && newMsg.receiver_id === payload?.old?.receiver_id) ||
-        (newMsg.receiver_id === otherUserId && newMsg.sender_id === payload?.old?.sender_id)
-      ) {
-        setMessages((prev) => [newMsg, ...prev]);
-      }
-    });
+    // Cleanup function for the effect
     return () => {
       isMounted = false;
-      if (channel) channel.unsubscribe?.();
     };
   }, [isOpen, otherUserId]);
 

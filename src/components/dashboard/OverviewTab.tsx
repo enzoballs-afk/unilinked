@@ -22,7 +22,7 @@ import type {
 } from '../../types';
 import { Button } from '../ui/Button';
 
-export type DashboardTab = 'overview' | 'editor' | 'nfc' | 'settings';
+export type DashboardTab = 'overview' | 'editor' | 'nfc' | 'settings' | 'messages';
 
 interface OverviewTabProps {
   profile: ProfileRecord;

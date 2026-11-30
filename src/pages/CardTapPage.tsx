@@ -7,12 +7,14 @@ import { fetchCardWithProfile } from '../lib/portfolioService';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { CardRecord, ProfileRecord, ProjectRecord } from '../types';
 import { PublicPortfolioPage } from './PublicPortfolioPage';
+import { ChatDrawer } from '../components/ui/ChatDrawer';
 
 export const CardTapPage: React.FC = () => {
   const { cardCode = '' } = useParams<{ cardCode: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Added state for ChatDrawer (will be used below)
   const [chatUserId, setChatUserId] = useState<string>('');
   const [chatUserName, setChatUserName] = useState<string>('');
 
@@ -129,6 +131,22 @@ export const CardTapPage: React.FC = () => {
       <PublicPortfolioPage
         initialProfile={profile}
         initialProjects={projects}
+      />
+      {/* Message button for other users */}
+      {user && profile && user.id !== profile.id && (
+        <button
+          onClick={handleMessageClick}
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-blue-500"
+        >
+          Message
+        </button>
+      )}
+      {/* Chat drawer */}
+      <ChatDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        otherUserId={chatUserId}
+        otherUserName={chatUserName}
       />
       {isOwner && (
         <Link
