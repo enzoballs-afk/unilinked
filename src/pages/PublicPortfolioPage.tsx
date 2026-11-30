@@ -1,7 +1,7 @@
-﻿// Public Portfolio Page – refined Linear/Vercel style (full-page layout)
+﻿// Public Portfolio Page – full‑bleed editorial layout
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Loader2, Clipboard, Mail, MessageCircle, MapPin } from 'lucide-react';
+import { Loader2, Clipboard, Mail, MessageCircle, MapPin, GraduationCap, Users, Award } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { ProfileRecord, ProjectRecord } from '../types';
@@ -136,184 +136,195 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   }
 
   return (
-    <div className="bg-[#060911] min-h-screen">
-      <div className="mx-auto max-w-5xl px-6 py-12 sm:px-10 sm:py-16">
-        {/* Header */}
-        <div className="flex justify-between items-start space-x-4">
-          {/* Left side */}
-          <div className="flex items-center space-x-4">
-            {profile.avatar_url ? (
-              <img src={profile.avatar_url} alt={profile.full_name} className="h-20 w-20 rounded-2xl border border-white/15 object-cover" />
-            ) : (
-              <div className="h-20 w-20 rounded-2xl border border-white/15 bg-white/5 flex items-center justify-center text-white text-lg font-medium">
-                {profile.full_name?.[0] ?? 'U'}
-              </div>
-            )}
-            <div>
-              <h1 className="text-2xl font-semibold tracking-tight text-white">{profile.full_name}</h1>
-              <p className="text-xs text-slate-300">{profile.professional_title}</p>
-              {profile.university && (
-                <p className="mt-1 text-xs border border-white/10 bg-white/[0.04] px-2 py-0.5 rounded text-slate-300 inline-block">
-                  {profile.university}{profile.university_group ? ` – ${profile.university_group}` : ''}
-                </p>
+    <div className="bg-[#060911] min-h-screen flex flex-col">
+      {/* Top navigation */}
+      <nav className="border-b border-white/10 px-6 lg:px-12 h-14 flex items-center justify-between">
+        <BrandLogo />
+        <div className="flex items-center space-x-4 text-sm text-slate-300">
+          <Link to="/discover" className="hover:text-white">Discover</Link>
+          <Link to="/dashboard" className="hover:text-white">Dashboard</Link>
+          {user ? (
+            <Link to="/profile" className="hover:text-white">Profile</Link>
+          ) : (
+            <Link to="/login" className="hover:text-white">Sign in</Link>
+          )}
+        </div>
+      </nav>
+
+      {/* Banner strip */}
+      <div className="h-28 sm:h-32 w-full border-b border-white/10 bg-gradient-to-r from-[#0B101D] via-[#0E1526] to-[#090D16]" />
+
+      {/* Main content */}
+      <div className="flex-1 w-full max-w-[1400px] mx-auto px-6 lg:px-12 flex flex-col">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 flex-1">
+          {/* Left sidebar */}
+          <aside className="lg:col-span-4 flex flex-col space-y-6">
+            {/* Avatar & basic info */}
+            <div className="relative">
+              {profile.avatar_url ? (
+                <img src={profile.avatar_url} alt={profile.full_name} className="h-24 w-24 -mt-12 rounded-2xl border-2 border-[#060911] ring-1 ring-white/15 object-cover" />
+              ) : (
+                <div className="h-24 w-24 -mt-12 rounded-2xl border-2 border-[#060911] ring-1 ring-white/15 bg-white/5 flex items-center justify-center text-white text-lg font-medium">
+                  {profile.full_name?.[0] ?? 'U'}
+                </div>
               )}
-              {(profile.course || profile.year_level) && (
-                <p className="mt-0.5 text-xs text-slate-300">
-                  {profile.course ?? ''}{profile.year_level ? ` – ${profile.year_level}` : ''}
-                </p>
-              )}
-              <p className="mt-0.5 flex items-center text-xs text-slate-300">
-                <MapPin className="h-3 w-3 mr-1" />{profile.location}
-              </p>
             </div>
-          </div>
-          {/* Right side actions */}
-          <div className="flex space-x-2">
-            {(!user || (user && user.id !== profile.id)) && (
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{profile.full_name}</h1>
+              <p className="text-sm text-slate-300 mt-1">{profile.professional_title}</p>
+              <div className="flex flex-wrap items-center text-xs text-slate-400 mt-2 space-x-2">
+                {profile.university && (
+                  <span className="flex items-center space-x-1">
+                    <GraduationCap className="h-3 w-3" />
+                    <span>{profile.university}{profile.university_group ? ` – ${profile.university_group}` : ''}</span>
+                  </span>
+                )}
+                {(profile.course || profile.year_level) && (
+                  <span className="flex items-center space-x-1">
+                    <GraduationCap className="h-3 w-3" />
+                    <span>{profile.course ?? ''}{profile.year_level ? ` – ${profile.year_level}` : ''}</span>
+                  </span>
+                )}
+                {profile.location && (
+                  <span className="flex items-center space-x-1">
+                    <MapPin className="h-3 w-3" />
+                    <span>{profile.location}</span>
+                  </span>
+                )}
+              </div>
+            </div>
+            {/* Action buttons */}
+            <div className="flex space-x-2">
+              {(!user || (user && user.id !== profile.id)) && (
+                <button
+                  onClick={handleMessageClick}
+                  className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200"
+                >
+                  <MessageCircle className="h-4 w-4" /> Message
+                </button>
+              )}
               <button
-                onClick={handleMessageClick}
-                className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200"
-              >
-                <MessageCircle className="h-4 w-4" /> Message
-              </button>
-            )}
-            <button
-              onClick={handleCopyLink}
-              className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
-            >
-              <Clipboard className="h-3 w-3" /> {copyFeedback ? 'Copied' : 'Copy Link'}
-            </button>
-            {profile.contact_email && (
-              <a
-                href={`mailto:${profile.contact_email}`}
+                onClick={handleCopyLink}
                 className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
               >
-                <Mail className="h-3 w-3" /> Email
-              </a>
-            )}
-          </div>
-        </div>
+                <Clipboard className="h-3 w-3" /> {copyFeedback ? 'Copied' : 'Copy Link'}
+              </button>
+              {profile.contact_email && (
+                <a
+                  href={`mailto:${profile.contact_email}`}
+                  className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
+                >
+                  <Mail className="h-3 w-3" /> Email
+                </a>
+              )}
+            </div>
 
-        {/* Divider */}
-        <hr className="my-6 border-t border-white/10" />
+            <hr className="border-t border-white/10" />
 
-        {/* Content Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Left column */}
-          <div>
-            {/* About */}
-            {profile.bio && (
-              <section className="mb-6">
-                <h2 className="text-sm font-medium text-slate-400 mb-2">About</h2>
-                <p className="text-sm text-slate-200 whitespace-pre-line">{profile.bio}</p>
-              </section>
-            )}
-            {/* Organizations */}
-            {profile.organizations && profile.organizations.length > 0 && (
-              <section className="mb-6">
-                <h2 className="text-sm font-medium text-slate-400 mb-2">Organizations</h2>
-                <ul className="space-y-2">
-                  {profile.organizations.map((org, idx) => (
-                    <li
-                      key={idx}
-                      className="rounded-xl border border-white/8 bg-white/[0.02] p-3.5 text-sm text-slate-200"
-                    >
-                      <strong>{org.name}</strong> – {org.role}
-                      <span className="float-right">{org.period}</span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-
-          {/* Right column */}
-          <div>
-            {/* Skills */}
+            {/* Skills, Interests, Links */}
             {profile.skills && profile.skills.length > 0 && (
-              <section className="mb-6">
+              <section>
                 <h2 className="text-sm font-medium text-slate-400 mb-2">Skills</h2>
                 <div className="flex flex-wrap gap-2">
-                  {profile.skills.map((skill, idx) => (
-                    <span
-                      key={idx}
-                      className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200"
-                    >{skill}</span>
+                  {profile.skills.map((skill, i) => (
+                    <span key={i} className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200">{skill}</span>
                   ))}
                 </div>
               </section>
             )}
-            {/* Interests */}
             {profile.interests && profile.interests.length > 0 && (
-              <section className="mb-6">
-                <h2 className="text-sm font-medium text-slate-400 mb-2">Interests</h2>
+              <section>
+                <h2 className="text-sm font-medium text-slate-400 mb-2 mt-4">Interests</h2>
                 <div className="flex flex-wrap gap-2">
-                  {profile.interests.map((interest, idx) => (
-                    <span
-                      key={idx}
-                      className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200"
-                    >{interest}</span>
+                  {profile.interests.map((interest, i) => (
+                    <span key={i} className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200">{interest}</span>
                   ))}
                 </div>
               </section>
             )}
+            {profile.social_links && profile.social_links.length > 0 && (
+              <section>
+                <h2 className="text-sm font-medium text-slate-400 mb-2 mt-4">Links</h2>
+                <div className="flex flex-wrap gap-2">
+                  {profile.social_links.map((ln, i) => (
+                    <a key={i} href={ln.url} target="_blank" rel="noopener noreferrer"
+                      className="flex items-center gap-1 border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]">
+                      {ln.name}
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+          </aside>
+
+          {/* Right main content */}
+          <section className="lg:col-span-8 pt-6 lg:pt-8 flex flex-col space-y-8">
+            {/* About */}
+            {profile.bio && (
+              <div>
+                <h2 className="text-base font-semibold text-white mb-2">About</h2>
+                <p className="text-sm text-slate-200 whitespace-pre-line">{profile.bio}</p>
+              </div>
+            )}
+
+            {/* Projects */}
+            {projects.length > 0 && (
+              <div>
+                <h2 className="text-base font-semibold text-white mb-2">Projects</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {projects.map((proj) => (
+                    <div key={proj.id} className="rounded-lg bg-white/5 p-4">
+                      <h3 className="font-medium text-white">{proj.title}</h3>
+                      {proj.description && <p className="mt-1 text-sm text-slate-300">{proj.description}</p>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Organizations */}
+            {profile.organizations && profile.organizations.length > 0 && (
+              <div>
+                <h2 className="text-base font-semibold text-white mb-2">Organizations</h2>
+                <div className="space-y-3">
+                  {profile.organizations.map((org, i) => (
+                    <div key={i} className="rounded-xl border border-white/10 bg-white/[0.02] p-4 flex items-center justify-between">
+                      <div className="flex items-center space-x-2 text-slate-400">
+                        <Users className="h-4 w-4" />
+                        <span>{org.name}</span>
+                      </div>
+                      <div className="text-sm text-slate-400">
+                        {org.role}<span className="ml-2">{org.period}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Academic Achievements */}
             {profile.achievements && profile.achievements.length > 0 && (
-              <section className="mb-6">
-                <h2 className="text-sm font-medium text-slate-400 mb-2">Academic Achievements</h2>
-                <div className="space-y-2">
-                  {profile.achievements.map((a, idx) => (
-                    <div key={idx} className="text-sm text-slate-200">{a}</div>
+              <div>
+                <h2 className="text-base font-semibold text-white mb-2">Academic Achievements</h2>
+                <div className="space-y-3">
+                  {profile.achievements.map((a, i) => (
+                    <div key={i} className="rounded-xl border border-white/10 bg-white/[0.02] p-4 flex items-center justify-between">
+                      <div className="flex items-center space-x-2 text-slate-400">
+                        <Award className="h-4 w-4" />
+                        <span>{a}</span>
+                      </div>
+                    </div>
                   ))}
                 </div>
-              </section>
+              </div>
             )}
-          </div>
+          </section>
         </div>
-
-        {/* Projects (optional) */}
-        {projects.length > 0 && (
-          <section className="mt-8">
-            <h2 className="text-sm font-medium text-slate-400 mb-4">Projects</h2>
-            <ul className="space-y-4">
-              {projects.map((proj) => (
-                <li key={proj.id} className="rounded-lg bg-white/5 p-4">
-                  <h3 className="font-medium text-white">{proj.title}</h3>
-                  {proj.description && (
-                    <p className="mt-1 text-sm text-slate-300">{proj.description}</p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* Social Links */}
-        {profile.social_links && profile.social_links.length > 0 && (
-          <section className="mt-8">
-            <h2 className="text-sm font-medium text-slate-400 mb-2">Links</h2>
-            <div className="flex flex-wrap gap-2">
-              {profile.social_links.map((ln, idx) => (
-                <a
-                  key={idx}
-                  href={ln.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
-                >
-                  {ln.name}
-                </a>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* Footer */}
-        <hr className="my-6 border-t border-white/10" />
-        <div className="flex justify-between text-xs text-slate-400">
+        <footer className="border-t border-white/10 px-6 lg:px-12 py-6 mt-auto flex justify-between text-xs text-slate-400">
           <span>Discover Students · Powered by UniLinked</span>
           <Link to="/" className="underline hover:text-white">Home</Link>
-        </div>
+        </footer>
       </div>
 
       {/* Chat Drawer */}
