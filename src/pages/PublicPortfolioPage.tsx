@@ -1,5 +1,5 @@
 ﻿import React, { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -16,12 +16,15 @@ import {
   Loader2,
   Mail,
   MapPin,
+  MessageSquare,
   RefreshCw,
   Twitter,
   UserPlus,
   Users,
 } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { ChatDrawer } from '../components/ui/ChatDrawer';
+import { useAuth } from '../contexts/AuthContext';
 import { getUniversityAccent } from '../data/universities';
 import {
   fetchPublicPortfolio,
@@ -29,41 +32,6 @@ import {
 } from '../lib/portfolioService';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { PortfolioTheme, ProfileRecord, ProjectRecord } from '../types';
-import { useAuth } from '../contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import { ChatDrawer } from '../components/ui/ChatDrawer';
-import { Link, useParams } from 'react-router-dom';
-import {
-  AlertCircle,
-  ArrowUpRight,
-  Award,
-  Briefcase,
-  Check,
-  Copy,
-  ExternalLink,
-  FileDown,
-  Github,
-  Globe,
-  GraduationCap,
-  Linkedin,
-  Loader2,
-  Mail,
-  MapPin,
-  RefreshCw,
-  Twitter,
-  UserPlus,
-  Users,
-} from 'lucide-react';
-import { BrandLogo } from '../components/ui/BrandLogo';
-import { getUniversityAccent } from '../data/universities';
-import {
-  fetchPublicPortfolio,
-  recordPortfolioView,
-} from '../lib/portfolioService';
-import { isSupabaseConfigured } from '../lib/supabase';
-import { useAuth } from '../contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import { ChatDrawer } from '../components/ui/ChatDrawer';
 
 const getSocialIcon = (name: string) => {
   switch (name) {
@@ -88,6 +56,9 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   initialProjects,
 }) => {
   const { username = '' } = useParams<{ username: string }>();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const [profile, setProfile] = useState<ProfileRecord | null>(
     initialProfile ?? null
   );
@@ -97,6 +68,10 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   const [loading, setLoading] = useState(!initialProfile);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chatUserId, setChatUserId] = useState<string>('');
+  const [chatUserName, setChatUserName] = useState<string>('');
 
   const loadPortfolio = useCallback(async () => {
     if (initialProfile) {
@@ -146,10 +121,8 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
       'BEGIN:VCARD',
       'VERSION:3.0',
       `FN:${profile.full_name || profile.username}`,
-      `TITLE:${[profile.course, profile.university].filter(Boolean).join(' · ') || profile.professional_title}`,
-      `EMAIL:${profile.contact_email}`,
-      `URL:${window.location.href}`,
-      `ADR:;;${profile.location};;;;`,
+      `TITLE:${[profile.course, profile.university].filter(Boolean).join(' · ') \vert{}\vert{} profile.professional_title}`, `EMAIL:${profile.contact_email}`,
+      `URL:${window.location.href}`, `ADR:;;${profile.location};;;;`,
       'END:VCARD',
     ].join('\n');
 
@@ -157,35 +130,16 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${profile.username}.vcf`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  };
-
-  if (loading) {
-      const { user } = useAuth();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [chatUserId, setChatUserId] = useState<string>('');
-  const [chatUserName, setChatUserName] = useState<string>('');
-
-  const handleMessageClick = () => {
-    if (!user) {
-      // redirect to login with return URL
-      const returnUrl = encodeURIComponent(window.location.href);
-      navigate(`/login?redirect=${returnUrl}`);
+    link.download = `${profile.username}.vcf`; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url); };  const handleMessageClick = () => { if (!profile) return; if (!user) { const returnUrl = encodeURIComponent(window.location.pathname + window.location.search); navigate(`/login?redirect=${returnUrl}`);
       return;
     }
-    setChatUserId(profile?.id || '');
-    setChatUserName(profile?.username || '');
+    setChatUserId(profile.id);
+    setChatUserName(profile.full_name || profile.username);
     setDrawerOpen(true);
   };
 
-  const navigate = useNavigate();
-
-  // existing return JSX will be inserted later, so we will add button before final return.
-
+  if (loading) {
+    return (
       <div className="flex min-h-screen items-center justify-center bg-[#060911] px-4 text-slate-300">
         <div className="flex items-center gap-3 text-sm">
           <Loader2 className="h-4 w-4 animate-spin text-white" />
@@ -196,27 +150,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   }
 
   if (errorMsg) {
-      const { user } = useAuth();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [chatUserId, setChatUserId] = useState<string>('');
-  const [chatUserName, setChatUserName] = useState<string>('');
-
-  const handleMessageClick = () => {
-    if (!user) {
-      // redirect to login with return URL
-      const returnUrl = encodeURIComponent(window.location.href);
-      navigate(`/login?redirect=${returnUrl}`);
-      return;
-    }
-    setChatUserId(profile?.id || '');
-    setChatUserName(profile?.username || '');
-    setDrawerOpen(true);
-  };
-
-  const navigate = useNavigate();
-
-  // existing return JSX will be inserted later, so we will add button before final return.
-
+    return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#060911] px-4 text-center text-slate-200">
         <BrandLogo />
         <div className="surface-panel mt-8 w-full max-w-md rounded-2xl p-6">
@@ -247,27 +181,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   }
 
   if (!profile || !profile.is_published) {
-      const { user } = useAuth();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [chatUserId, setChatUserId] = useState<string>('');
-  const [chatUserName, setChatUserName] = useState<string>('');
-
-  const handleMessageClick = () => {
-    if (!user) {
-      // redirect to login with return URL
-      const returnUrl = encodeURIComponent(window.location.href);
-      navigate(`/login?redirect=${returnUrl}`);
-      return;
-    }
-    setChatUserId(profile?.id || '');
-    setChatUserName(profile?.username || '');
-    setDrawerOpen(true);
-  };
-
-  const navigate = useNavigate();
-
-  // existing return JSX will be inserted later, so we will add button before final return.
-
+    return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#060911] px-4 text-center text-slate-200">
         <BrandLogo />
         <h1 className="mt-8 font-display text-2xl font-semibold text-white">
@@ -331,27 +245,9 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
     ? profile.education
     : [];
 
-    const { user } = useAuth();
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [chatUserId, setChatUserId] = useState<string>('');
-  const [chatUserName, setChatUserName] = useState<string>('');
+  const canMessage = user?.id !== profile.id;
 
-  const handleMessageClick = () => {
-    if (!user) {
-      // redirect to login with return URL
-      const returnUrl = encodeURIComponent(window.location.href);
-      navigate(`/login?redirect=${returnUrl}`);
-      return;
-    }
-    setChatUserId(profile?.id || '');
-    setChatUserName(profile?.username || '');
-    setDrawerOpen(true);
-  };
-
-  const navigate = useNavigate();
-
-  // existing return JSX will be inserted later, so we will add button before final return.
-
+  return (
     <div className={`min-h-screen px-4 py-6 sm:px-6 sm:py-10 lg:py-14 ${pageBg[theme]}`}>
       <div className={`mx-auto max-w-4xl rounded-2xl border p-5 sm:p-8 lg:p-10 ${panelBg}`}>
         {/* Profile Header */}
@@ -367,16 +263,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
               />
             ) : (
               <div
-                className={`flex h-20 w-20 items-center justify-center rounded-2xl border font-display text-2xl font-semibold ${pillStyle}`}
-              >
-                {(profile.full_name || profile.username).slice(0, 1).toUpperCase()}
-              </div>
-            )}
-
-            <div>
-              {profile.university && (
-                <Link
-                  to={`/discover?university=${encodeURIComponent(profile.university)}`}
+                className={`flex h-20 w-20 items-center justify-center rounded-2xl border font-display text-2xl font-semibold ${pillStyle}`} > {(profile.full_name \vert{}\vert{} profile.username).slice(0, 1).toUpperCase()} </div> )}  <div> {profile.university && ( <Link to={`/discover?university=${encodeURIComponent(profile.university)}`}
                   title="Student-reported campus affiliation (not an official university endorsement)"
                   className={`mb-2 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-medium transition hover:opacity-85 ${pillStyle}`}
                 >
@@ -393,15 +280,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
               </h1>
 
               {(profile.course || profile.year_level || profile.professional_title) && (
-                <p className={`mt-1 text-sm font-medium sm:text-base ${mutedText}`}>
-                  {[profile.course, profile.year_level]
-                    .filter(Boolean)
-                    .join(' · ') || profile.professional_title}
-                </p>
-              )}
-
-              {profile.course && profile.professional_title && (
-                <p className={`mt-0.5 text-xs ${mutedText}`}>
+                <p className={`mt-1 text-sm font-medium sm:text-base ${mutedText}`}> {[profile.course, profile.year_level] .filter(Boolean) .join(' · ') \vert{}\vert{} profile.professional_title} </p> )}  {profile.course && profile.professional_title && ( <p className={`mt-0.5 text-xs ${mutedText}`}>
                   {profile.professional_title}
                 </p>
               )}
@@ -453,16 +332,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                 href={profile.resume_url}
                 target="_blank"
                 rel="noreferrer"
-                className={`inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-xs font-medium transition ${pillStyle}`}
-              >
-                <FileDown className="h-3.5 w-3.5" />
-                Resume
-              </a>
-            )}
-
-            {profile.contact_email && (
-              <a
-                href={`mailto:${profile.contact_email}`}
+                className={`inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-xs font-medium transition ${pillStyle}`} > <FileDown className="h-3.5 w-3.5" /> Resume </a> )}  {profile.contact_email && ( <a href={`mailto:${profile.contact_email}`}
                 className={`inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-xs font-medium transition ${pillStyle}`}
               >
                 <Mail className="h-3.5 w-3.5" />
@@ -480,15 +350,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                 <h2 className={`text-[11px] font-semibold uppercase tracking-[0.14em] ${mutedText}`}>
                   About
                 </h2>
-                <p className={`mt-3 whitespace-pre-line text-sm leading-relaxed ${mutedText}`}>
-                  {profile.bio}
-                </p>
-              </div>
-            )}
-
-            {(profile.skills.length > 0 || interestsList.length > 0) && (
-              <div
-                className={`space-y-5 ${
+                <p className={`mt-3 whitespace-pre-line text-sm leading-relaxed ${mutedText}`}> {profile.bio} </p> </div> )}  {(profile.skills.length > 0 \vert{}\vert{} interestsList.length > 0) && ( <div className={`space-y-5 ${
                   profile.bio ? 'lg:col-span-5' : 'lg:col-span-12'
                 }`}
               >
@@ -578,18 +440,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                         {project.tags.map((tag) => (
                           <span
                             key={tag}
-                            className={`rounded border px-2 py-0.5 text-[10px] ${pillStyle}`}
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      {project.project_url && (
-                        <a
-                          href={project.project_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={`Open ${project.title}`}
+                            className={`rounded border px-2 py-0.5 text-[10px] ${pillStyle}`} > {tag} </span> ))} </div> {project.project_url && ( <a href={project.project_url} target="_blank" rel="noreferrer" aria-label={`Open ${project.title}`}
                           className={`inline-flex items-center gap-1 text-xs font-medium ${mutedText} hover:underline`}
                         >
                           Open
@@ -625,13 +476,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                             {org.name}
                           </p>
                           {org.role && (
-                            <p className={`text-xs font-medium ${mutedText}`}>
-                              {org.role}
-                            </p>
-                          )}
-                        </div>
-                        {org.period && (
-                          <span className={`text-[11px] ${mutedText}`}>
+                            <p className={`text-xs font-medium ${mutedText}`}> {org.role} </p> )} </div> {org.period && ( <span className={`text-[11px] ${mutedText}`}>
                             {org.period}
                           </span>
                         )}
@@ -663,7 +508,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
           </div>
         )}
 
-        {/* Experience & Education (when available) */}
+        {/* Experience & Education */}
         {(experienceList.length > 0 || educationList.length > 0) && (
           <div className="mt-10 grid gap-8 lg:grid-cols-2">
             {experienceList.length > 0 && (
@@ -683,12 +528,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                           <p className="font-display text-sm font-semibold">
                             {item.role}
                           </p>
-                          <p className={`text-xs font-medium ${mutedText}`}>
-                            {item.company}
-                          </p>
-                        </div>
-                        {item.period && (
-                          <span className={`text-[11px] ${mutedText}`}>
+                          <p className={`text-xs font-medium ${mutedText}`}> {item.company} </p> </div> {item.period && ( <span className={`text-[11px] ${mutedText}`}>
                             {item.period}
                           </span>
                         )}
@@ -721,12 +561,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                           <p className="font-display text-sm font-semibold">
                             {item.degree}
                           </p>
-                          <p className={`text-xs font-medium ${mutedText}`}>
-                            {item.school}
-                          </p>
-                        </div>
-                        {item.period && (
-                          <span className={`text-[11px] ${mutedText}`}>
+                          <p className={`text-xs font-medium ${mutedText}`}> {item.school} </p> </div> {item.period && ( <span className={`text-[11px] ${mutedText}`}>
                             {item.period}
                           </span>
                         )}
@@ -751,26 +586,4 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                   href={social.url}
                   target="_blank"
                   rel="noreferrer"
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${pillStyle}`}
-                >
-                  {getSocialIcon(social.name)}
-                  <span>{social.name}</span>
-                  <ExternalLink className="h-3 w-3 opacity-60" />
-                </a>
-              ))}
-          </div>
-
-          <div className="flex items-center gap-3 text-xs">
-            <Link to="/discover" className={`${mutedText} hover:underline`}>
-              Discover Students
-            </Link>
-            <span className={mutedText}>·</span>
-            <Link to="/" className={`${mutedText} hover:underline`}>
-              Powered by UniLinked
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-
