@@ -1,4 +1,4 @@
-﻿// Public Portfolio Page – refined Linear/Vercel style
+﻿// Public Portfolio Page – refined Linear/Vercel style (full-page layout)
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Loader2, Clipboard, Mail, MessageCircle, MapPin } from 'lucide-react';
@@ -136,8 +136,8 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   }
 
   return (
-    <div className="bg-[#060911] min-h-screen flex items-center justify-center py-12 px-4">
-      <div className="max-w-3xl w-full rounded-2xl border border-white/10 bg-[#0B0F19] p-6 sm:p-8 shadow-2xl shadow-black/50">
+    <div className="bg-[#060911] min-h-screen">
+      <div className="mx-auto max-w-5xl px-6 py-12 sm:px-10 sm:py-16">
         {/* Header */}
         <div className="flex justify-between items-start space-x-4">
           {/* Left side */}
@@ -204,14 +204,14 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
             {/* About */}
             {profile.bio && (
               <section className="mb-6">
-                <h2 className="text-xl font-semibold text-white mb-2">ABOUT</h2>
+                <h2 className="text-sm font-medium text-slate-400 mb-2">About</h2>
                 <p className="text-sm text-slate-200 whitespace-pre-line">{profile.bio}</p>
               </section>
             )}
             {/* Organizations */}
             {profile.organizations && profile.organizations.length > 0 && (
-              <section>
-                <h2 className="text-xl font-semibold text-white mb-2">ORGANIZATIONS</h2>
+              <section className="mb-6">
+                <h2 className="text-sm font-medium text-slate-400 mb-2">Organizations</h2>
                 <ul className="space-y-2">
                   {profile.organizations.map((org, idx) => (
                     <li
@@ -232,7 +232,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
             {/* Skills */}
             {profile.skills && profile.skills.length > 0 && (
               <section className="mb-6">
-                <h2 className="text-xl font-semibold text-white mb-2">SKILLS</h2>
+                <h2 className="text-sm font-medium text-slate-400 mb-2">Skills</h2>
                 <div className="flex flex-wrap gap-2">
                   {profile.skills.map((skill, idx) => (
                     <span
@@ -246,7 +246,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
             {/* Interests */}
             {profile.interests && profile.interests.length > 0 && (
               <section className="mb-6">
-                <h2 className="text-xl font-semibold text-white mb-2">INTERESTS</h2>
+                <h2 className="text-sm font-medium text-slate-400 mb-2">Interests</h2>
                 <div className="flex flex-wrap gap-2">
                   {profile.interests.map((interest, idx) => (
                     <span
@@ -259,8 +259,8 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
             )}
             {/* Academic Achievements */}
             {profile.achievements && profile.achievements.length > 0 && (
-              <section>
-                <h2 className="text-xl font-semibold text-white mb-2">ACADEMIC ACHIEVEMENTS</h2>
+              <section className="mb-6">
+                <h2 className="text-sm font-medium text-slate-400 mb-2">Academic Achievements</h2>
                 <div className="space-y-2">
                   {profile.achievements.map((a, idx) => (
                     <div key={idx} className="text-sm text-slate-200">{a}</div>
@@ -271,10 +271,10 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
           </div>
         </div>
 
-        {/* Projects (optional, keep existing styling) */}
+        {/* Projects (optional) */}
         {projects.length > 0 && (
           <section className="mt-8">
-            <h2 className="text-xl font-semibold text-white mb-4">PROJECTS</h2>
+            <h2 className="text-sm font-medium text-slate-400 mb-4">Projects</h2>
             <ul className="space-y-4">
               {projects.map((proj) => (
                 <li key={proj.id} className="rounded-lg bg-white/5 p-4">
@@ -291,7 +291,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
         {/* Social Links */}
         {profile.social_links && profile.social_links.length > 0 && (
           <section className="mt-8">
-            <h2 className="text-xl font-semibold text-white mb-2">LINKS</h2>
+            <h2 className="text-sm font-medium text-slate-400 mb-2">Links</h2>
             <div className="flex flex-wrap gap-2">
               {profile.social_links.map((ln, idx) => (
                 <a
