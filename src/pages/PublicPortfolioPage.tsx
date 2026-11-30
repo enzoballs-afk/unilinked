@@ -1,4 +1,4 @@
-﻿// Public Portfolio Page with full UI, floating Message button and ChatDrawer
+﻿// Public Portfolio Page – full UI with floating Message button and ChatDrawer
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { Loader2, Clipboard, Mail, Save } from 'lucide-react';
@@ -22,7 +22,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // State variables
+  // State
   const [profile, setProfile] = useState<ProfileRecord | null>(initialProfile ?? null);
   const [projects, setProjects] = useState<ProjectRecord[]>(initialProjects ?? []);
   const [loading, setLoading] = useState(!initialProfile);
@@ -157,12 +157,31 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
 
   return (
     <div className="relative min-h-screen bg-[#060911] text-slate-100">
-      <div className="mx-auto max-w-4xl p-6">
-        <h1 className="text-3xl font-bold text-white">{profile.full_name}</h1>
-        <p className="mt-2 text-slate-300">{profile.professional_title}</p>
-        {profile.bio && <p className="mt-4 text-slate-200">{profile.bio}</p>}
-        {/* Action buttons */}
-        <div className="mt-6 flex space-x-3">
+      <div className="mx-auto max-w-4xl p-6 space-y-6">
+        {/* Header */}
+        <div className="flex items-center space-x-4">
+          {profile.avatar_url && (
+            <img src={profile.avatar_url} alt={profile.full_name} className="h-24 w-24 rounded-full object-cover" />
+          )}
+          <div>
+            <h1 className="text-3xl font-bold text-white">{profile.full_name}</h1>
+            <p className="mt-1 text-slate-300">{profile.professional_title}</p>
+            {profile.university && (
+              <p className="mt-1 text-sm text-slate-400">
+                {profile.university}{profile.university_group ? ` – ${profile.university_group}` : ''}
+              </p>
+            )}
+            {(profile.course || profile.year_level) && (
+              <p className="mt-0.5 text-sm text-slate-400">
+                {profile.course ?? ''}{profile.year_level ? ` – ${profile.year_level}` : ''}
+              </p>
+            )}
+            <p className="mt-0.5 text-sm text-slate-400">{profile.location}</p>
+          </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex space-x-3">
           <button onClick={handleSaveContact} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
             <Save className="h-4 w-4" /> Save Contact
           </button>
@@ -174,11 +193,79 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
               <Mail className="h-4 w-4" /> Email
             </a>
           )}
+          {profile.resume_url && (
+            <a href={profile.resume_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
+              <Mail className="h-4 w-4" /> GitHub
+            </a>
+          )}
         </div>
+
+        {/* Bio */}
+        {profile.bio && (
+          <section>
+            <h2 className="text-xl font-semibold text-white">ABOUT</h2>
+            <p className="mt-2 text-slate-200 whitespace-pre-line">{profile.bio}</p>
+          </section>
+        )}
+
+        {/* Skills */}
+        {profile.skills && profile.skills.length > 0 && (
+          <section>
+            <h2 className="text-xl font-semibold text-white">SKILLS</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {profile.skills.map((skill, idx) => (
+                <li key={idx} className="rounded-full bg-white/10 px-3 py-1 text-sm text-white">
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Interests */}
+        {profile.interests && profile.interests.length > 0 && (
+          <section>
+            <h2 className="text-xl font-semibold text-white">INTERESTS</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {profile.interests.map((interest, idx) => (
+                <li key={idx} className="rounded-full bg-white/10 px-3 py-1 text-sm text-white">
+                  {interest}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Organizations */}
+        {profile.organizations && profile.organizations.length > 0 && (
+          <section>
+            <h2 className="text-xl font-semibold text-white">ORGANIZATIONS</h2>
+            <ul className="mt-2 space-y-1">
+              {profile.organizations.map((org, idx) => (
+                <li key={idx} className="text-slate-200">
+                  <strong>{org.name}</strong> – {org.role} ({org.period})
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* Academic Achievements */}
+        {profile.achievements && profile.achievements.length > 0 && (
+          <section>
+            <h2 className="text-xl font-semibold text-white">ACADEMIC ACHIEVEMENTS</h2>
+            <ul className="mt-2 list-disc list-inside text-slate-200">
+              {profile.achievements.map((a, idx) => (
+                <li key={idx}>{a}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* Projects */}
         {projects.length > 0 && (
-          <section className="mt-8">
-            <h2 className="text-xl font-semibold text-white">Projects</h2>
+          <section>
+            <h2 className="text-xl font-semibold text-white">PROJECTS</h2>
             <ul className="mt-4 space-y-4">
               {projects.map((proj) => (
                 <li key={proj.id} className="rounded-lg bg-white/5 p-4">
@@ -189,10 +276,11 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
             </ul>
           </section>
         )}
+
         {/* Social Links */}
         {profile.social_links && profile.social_links.length > 0 && (
-          <section className="mt-8">
-            <h2 className="text-xl font-semibold text-white">Links</h2>
+          <section>
+            <h2 className="text-xl font-semibold text-white">LINKS</h2>
             <ul className="mt-4 space-y-2">
               {profile.social_links.map((ln, idx) => (
                 <li key={idx}>
@@ -205,7 +293,8 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
           </section>
         )}
       </div>
-      {/* Message button visible for any visitor who is not the owner */}
+
+      {/* Floating Message button – visible to any non‑owner */}
       {profile && user?.id !== profile.id && (
         <button
           onClick={handleMessageClick}
@@ -214,6 +303,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
           Message
         </button>
       )}
+
       <ChatDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
