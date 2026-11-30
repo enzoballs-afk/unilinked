@@ -23,7 +23,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState<ProfileRecord | null>(initialProfile ?? null);
-  const [projects, setProjects] = useState<ProjectRecord[]>(initialProjects ?? []);
+  const [, setProjects] = useState<ProjectRecord[]>(initialProjects ?? []);
   const [loading, setLoading] = useState(!initialProfile);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   // Chat drawer state
