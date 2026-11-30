@@ -1,7 +1,7 @@
-﻿// Public Portfolio Page with full UI, Message button and ChatDrawer
+﻿// Public Portfolio Page with full UI, floating Message button and ChatDrawer
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Loader2, Clipboard, Mail, Save, Link as LinkIcon } from 'lucide-react';
+import { Loader2, Clipboard, Mail, Save } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { ProfileRecord, ProjectRecord } from '../types';
@@ -80,15 +80,15 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
 
   const handleSaveContact = () => {
     if (!profile) return;
-    const vCard = `BEGIN:VCARD\nVERSION:3.0\nFN:${profile.full_name}\nTITLE:${profile.professional_title}\nEMAIL:${profile.email ?? ''}\nURL:${profile.website ?? ''}\nEND:VCARD`;
+    const vCard = `BEGIN:VCARD\nVERSION:3.0\nFN:${profile.full_name}\nTITLE:${profile.professional_title}\nEMAIL:${profile.contact_email || ''}\nEND:VCARD`;
     const blob = new Blob([vCard], { type: 'text/vcard;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `${profile.username}_contact.vcf`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const a = document.createElement('a');
+    a.href = url;
+    a.setAttribute('download', `${profile.username}_contact.vcf`);
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
 
@@ -160,9 +160,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
       <div className="mx-auto max-w-4xl p-6">
         <h1 className="text-3xl font-bold text-white">{profile.full_name}</h1>
         <p className="mt-2 text-slate-300">{profile.professional_title}</p>
-        {profile.bio && (
-          <p className="mt-4 text-slate-200">{profile.bio}</p>
-        )}
+        {profile.bio && <p className="mt-4 text-slate-200">{profile.bio}</p>}
         {/* Action buttons */}
         <div className="mt-6 flex space-x-3">
           <button onClick={handleSaveContact} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
@@ -171,14 +169,9 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
           <button onClick={handleCopyLink} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
             <Clipboard className="h-4 w-4" /> Copy Link
           </button>
-          {profile.email && (
-            <a href={`mailto:${profile.email}`} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
+          {profile.contact_email && (
+            <a href={`mailto:${profile.contact_email}`} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
               <Mail className="h-4 w-4" /> Email
-            </a>
-          )}
-          {profile.website && (
-            <a href={profile.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
-              <LinkIcon className="h-4 w-4" /> Site
             </a>
           )}
         </div>
@@ -190,23 +183,21 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
               {projects.map((proj) => (
                 <li key={proj.id} className="rounded-lg bg-white/5 p-4">
                   <h3 className="font-medium text-white">{proj.title}</h3>
-                  {proj.description && (
-                    <p className="mt-1 text-sm text-slate-300">{proj.description}</p>
-                  )}
+                  {proj.description && <p className="mt-1 text-sm text-slate-300">{proj.description}</p>}
                 </li>
               ))}
             </ul>
           </section>
         )}
-        {/* Links */}
-        {profile.links && profile.links.length > 0 && (
+        {/* Social Links */}
+        {profile.social_links && profile.social_links.length > 0 && (
           <section className="mt-8">
             <h2 className="text-xl font-semibold text-white">Links</h2>
             <ul className="mt-4 space-y-2">
-              {profile.links.map((ln, idx) => (
+              {profile.social_links.map((ln, idx) => (
                 <li key={idx}>
                   <a href={ln.url} target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">
-                    {ln.label || ln.url}
+                    {ln.name}
                   </a>
                 </li>
               ))}
@@ -214,8 +205,8 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
           </section>
         )}
       </div>
-      {/* Message button visible to any visitor who is not the owner */}
-      {profile && (user?.id !== profile.id) && (
+      {/* Message button visible for any visitor who is not the owner */}
+      {profile && user?.id !== profile.id && (
         <button
           onClick={handleMessageClick}
           className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-blue-500"
