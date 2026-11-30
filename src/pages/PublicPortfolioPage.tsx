@@ -78,19 +78,6 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
     }
   };
 
-  const handleSaveContact = () => {
-    if (!profile) return;
-    const vCard = `BEGIN:VCARD\nVERSION:3.0\nFN:${profile.full_name}\nTITLE:${profile.professional_title}\nEMAIL:${profile.contact_email || ''}\nEND:VCARD`;
-    const blob = new Blob([vCard], { type: 'text/vcard;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.setAttribute('download', `${profile.username}_contact.vcf`);
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
 
   const handleCopyLink = () => {
     const link = `${window.location.origin}/u/${username}`;
