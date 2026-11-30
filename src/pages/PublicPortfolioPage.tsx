@@ -28,7 +28,9 @@ import {
   recordPortfolioView,
 } from '../lib/portfolioService';
 import { isSupabaseConfigured } from '../lib/supabase';
-import type { PortfolioTheme, ProfileRecord, ProjectRecord } from '../types';
+import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { ChatDrawer } from '../components/ui/ChatDrawer';
 
 const getSocialIcon = (name: string) => {
   switch (name) {
@@ -130,7 +132,27 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   };
 
   if (loading) {
-    return (
+      const { user } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chatUserId, setChatUserId] = useState<string>('');
+  const [chatUserName, setChatUserName] = useState<string>('');
+
+  const handleMessageClick = () => {
+    if (!user) {
+      // redirect to login with return URL
+      const returnUrl = encodeURIComponent(window.location.href);
+      navigate(`/login?redirect=${returnUrl}`);
+      return;
+    }
+    setChatUserId(profile?.id || '');
+    setChatUserName(profile?.username || '');
+    setDrawerOpen(true);
+  };
+
+  const navigate = useNavigate();
+
+  // existing return JSX will be inserted later, so we will add button before final return.
+
       <div className="flex min-h-screen items-center justify-center bg-[#060911] px-4 text-slate-300">
         <div className="flex items-center gap-3 text-sm">
           <Loader2 className="h-4 w-4 animate-spin text-white" />
@@ -141,7 +163,27 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   }
 
   if (errorMsg) {
-    return (
+      const { user } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chatUserId, setChatUserId] = useState<string>('');
+  const [chatUserName, setChatUserName] = useState<string>('');
+
+  const handleMessageClick = () => {
+    if (!user) {
+      // redirect to login with return URL
+      const returnUrl = encodeURIComponent(window.location.href);
+      navigate(`/login?redirect=${returnUrl}`);
+      return;
+    }
+    setChatUserId(profile?.id || '');
+    setChatUserName(profile?.username || '');
+    setDrawerOpen(true);
+  };
+
+  const navigate = useNavigate();
+
+  // existing return JSX will be inserted later, so we will add button before final return.
+
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#060911] px-4 text-center text-slate-200">
         <BrandLogo />
         <div className="surface-panel mt-8 w-full max-w-md rounded-2xl p-6">
@@ -172,7 +214,27 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   }
 
   if (!profile || !profile.is_published) {
-    return (
+      const { user } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chatUserId, setChatUserId] = useState<string>('');
+  const [chatUserName, setChatUserName] = useState<string>('');
+
+  const handleMessageClick = () => {
+    if (!user) {
+      // redirect to login with return URL
+      const returnUrl = encodeURIComponent(window.location.href);
+      navigate(`/login?redirect=${returnUrl}`);
+      return;
+    }
+    setChatUserId(profile?.id || '');
+    setChatUserName(profile?.username || '');
+    setDrawerOpen(true);
+  };
+
+  const navigate = useNavigate();
+
+  // existing return JSX will be inserted later, so we will add button before final return.
+
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#060911] px-4 text-center text-slate-200">
         <BrandLogo />
         <h1 className="mt-8 font-display text-2xl font-semibold text-white">
@@ -236,7 +298,27 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
     ? profile.education
     : [];
 
-  return (
+    const { user } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chatUserId, setChatUserId] = useState<string>('');
+  const [chatUserName, setChatUserName] = useState<string>('');
+
+  const handleMessageClick = () => {
+    if (!user) {
+      // redirect to login with return URL
+      const returnUrl = encodeURIComponent(window.location.href);
+      navigate(`/login?redirect=${returnUrl}`);
+      return;
+    }
+    setChatUserId(profile?.id || '');
+    setChatUserName(profile?.username || '');
+    setDrawerOpen(true);
+  };
+
+  const navigate = useNavigate();
+
+  // existing return JSX will be inserted later, so we will add button before final return.
+
     <div className={`min-h-screen px-4 py-6 sm:px-6 sm:py-10 lg:py-14 ${pageBg[theme]}`}>
       <div className={`mx-auto max-w-4xl rounded-2xl border p-5 sm:p-8 lg:p-10 ${panelBg}`}>
         {/* Profile Header */}

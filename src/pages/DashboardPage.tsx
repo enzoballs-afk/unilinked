@@ -1,4 +1,9 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { MessageSquare } from 'lucide-react';
+import { fetchConversationThreads, subscribeToMessages } from '../lib/messageService';
+import { ChatDrawer } from '../components/ui/ChatDrawer';
+import { useAuth } from '../contexts/AuthContext';
+import { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import { Link } from 'react-router-dom';
 import {
   ExternalLink,
@@ -32,7 +37,103 @@ import type {
 
 export const DashboardPage: React.FC = () => {
   const { user, signOut } = useAuth();
-  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  // Add new Messages tab
+  const [threads, setThreads] = useState<Array<{ otherUserId: string; lastMessage: any; unreadCount: number }>>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedThreadId, setSelectedThreadId] = useState<string>('');
+  const { user } = useAuth();
+
+  // Load conversation threads on mount and when user changes
+  useEffect(() => {
+    if (!user) return;
+    void (async () => {
+      const conv = await fetchConversationThreads();
+      setThreads(conv);
+    })();
+    // Subscribe to realtime updates for messages involving the current user
+    const channel = supabase
+      .channel('public:messages')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, (payload) => {
+        // Refresh threads on any change
+        void (async () => {
+          const conv = await fetchConversationThreads();
+          setThreads(conv);
+        })();
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [user]);
+
+  // Add Messages tab to tabs array (insert after 'nfc')
+  const tabs: { id: DashboardTab; label: string; icon: React.ReactNode }[] = [
+    {
+      id: 'overview',
+      label: 'Overview',
+      icon: <LayoutDashboard className="h-4 w-4" />, 
+    },
+    {
+      id: 'editor',
+      label: 'Edit Portfolio',
+      icon: <Pencil className="h-4 w-4" />, 
+    },
+    {
+      id: 'nfc',
+      label: 'NFC Cards',
+      icon: <Nfc className="h-4 w-4" />, 
+    },
+    {
+      id: 'messages',
+      label: 'Messages',
+      icon: <MessageSquare className="h-4 w-4" />, 
+    },
+    {
+      id: 'settings',
+      label: 'Account Settings',
+      icon: <Settings className="h-4 w-4" />, 
+    },
+  ];
+
+  // Render Messages tab content
+  const renderMessagesTab = () => (
+    <div className="space-y-4">
+      {threads.length === 0 && (
+        <p className="text-sm text-slate-400">No conversations yet. Start a chat from a public profile.</p>
+      )}
+      {threads.map((thread) => (
+        <button
+          key={thread.otherUserId}
+          type="button"
+          className="flex w-full items-start gap-3 rounded-lg bg-white/5 p-3 hover:bg-white/10"
+          onClick={() => {
+            setSelectedThreadId(thread.otherUserId);
+            setDrawerOpen(true);
+          }}
+        >
+          {/* Placeholder avatar */}
+          <div className="h-10 w-10 flex-shrink-0 rounded-full bg-slate-600" />
+          <div className="flex-1 text-left">
+            <p className="font-medium text-slate-100">{thread.otherUserId}</p>
+            <p className="text-xs text-slate-400 line-clamp-1">{thread.lastMessage.content}</p>
+          </div>
+          <div className="flex flex-col items-end space-y-1">
+            <span className="text-xs text-slate-500">
+              {new Date(thread.lastMessage.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+            </span>
+            {thread.unreadCount > 0 && (
+              <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-red-600 px-1 text-xs font-medium text-white">
+                {thread.unreadCount}
+              </span>
+            )}
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+
+  // Existing component code continues below (no change to other parts)
+
   const [profile, setProfile] = useState<ProfileRecord | null>(null);
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [cards, setCards] = useState<NfcCardRecord[]>([]);
@@ -217,7 +318,9 @@ export const DashboardPage: React.FC = () => {
           </div>
         ) : (
           <>
-            {activeTab === 'overview' && (
+                    {activeTab === 'messages' && (
+          renderMessagesTab()
+        )}
               <OverviewTab
                 profile={profile}
                 projects={projects}
