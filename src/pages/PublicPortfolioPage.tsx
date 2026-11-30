@@ -1,7 +1,7 @@
 ﻿// Public Portfolio Page – full UI with floating Message button and ChatDrawer
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Loader2, Clipboard, Mail, Save } from 'lucide-react';
+import { Loader2, Clipboard, Mail, MessageCircle } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { ProfileRecord, ProjectRecord } from '../types';
@@ -182,9 +182,11 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
 
         {/* Action Buttons */}
         <div className="flex space-x-3">
-          <button onClick={handleSaveContact} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
-            <Save className="h-4 w-4" /> Save Contact
+{(!user || (user && user.id !== profile.id)) && (
+          <button onClick={handleMessageClick} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
+            <MessageCircle className="h-4 w-4" /> Message
           </button>
+        )}
           <button onClick={handleCopyLink} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
             <Clipboard className="h-4 w-4" /> Copy Link
           </button>
