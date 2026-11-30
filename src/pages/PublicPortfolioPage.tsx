@@ -1,7 +1,7 @@
-﻿// Public Portfolio Page – full UI with floating Message button and ChatDrawer
+﻿// Public Portfolio Page – refined Linear/Vercel style
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { Loader2, Clipboard, Mail, MessageCircle } from 'lucide-react';
+import { Loader2, Clipboard, Mail, MessageCircle, MapPin } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { ProfileRecord, ProjectRecord } from '../types';
@@ -27,6 +27,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   const [projects, setProjects] = useState<ProjectRecord[]>(initialProjects ?? []);
   const [loading, setLoading] = useState(!initialProfile);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copyFeedback, setCopyFeedback] = useState(false);
 
   // Chat drawer state
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -78,10 +79,11 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
     }
   };
 
-
   const handleCopyLink = () => {
     const link = `${window.location.origin}/u/${username}`;
     navigator.clipboard.writeText(link).catch(() => {});
+    setCopyFeedback(true);
+    setTimeout(() => setCopyFeedback(false), 2000);
   };
 
   if (loading) {
@@ -108,10 +110,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
         >
           Try Again
         </button>
-        <Link
-          to="/"
-          className="mt-2 rounded-lg border border-white/12 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-white/[0.06]"
-        >
+        <Link to="/" className="mt-2 rounded-lg border border-white/12 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-white/[0.06]">
           Home
         </Link>
       </div>
@@ -120,22 +119,16 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
 
   if (!profile || !profile.is_published) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg[#060911] px-4 text-center text-slate-200">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#060911] px-4 text-center text-slate-200">
         <BrandLogo />
         <h1 className="mt-8 font-display text-2xl font-semibold text-white">Portfolio not found</h1>
         <p className="mt-2 max-w-md text-sm text-slate-400">
           No published student portfolio exists at <span className="font-mono text-slate-300">/u/{username}</span>.
         </p>
-        <Link
-          to="/discover"
-          className="mt-4 rounded-lg border border-white/12 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/[0.06]"
-        >
+        <Link to="/discover" className="mt-4 rounded-lg border border-white/12 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/[0.06]">
           Browse Campus Discovery
         </Link>
-        <Link
-          to="/"
-          className="mt-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-[#060911] hover:bg-slate-200"
-        >
+        <Link to="/" className="mt-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-[#060911] hover:bg-slate-200">
           Back to UniLinked
         </Link>
       </div>
@@ -143,123 +136,152 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
   }
 
   return (
-    <div className="relative min-h-screen bg-[#060911] text-slate-100">
-      <div className="mx-auto max-w-4xl p-6 space-y-6">
+    <div className="bg-[#060911] min-h-screen flex items-center justify-center py-12 px-4">
+      <div className="max-w-3xl w-full rounded-2xl border border-white/10 bg-[#0B0F19] p-6 sm:p-8 shadow-2xl shadow-black/50">
         {/* Header */}
-        <div className="flex items-center space-x-4">
-          {profile.avatar_url && (
-            <img src={profile.avatar_url} alt={profile.full_name} className="h-24 w-24 rounded-full object-cover" />
-          )}
-          <div>
-            <h1 className="text-3xl font-bold text-white">{profile.full_name}</h1>
-            <p className="mt-1 text-slate-300">{profile.professional_title}</p>
-            {profile.university && (
-              <p className="mt-1 text-sm text-slate-400">
-                {profile.university}{profile.university_group ? ` – ${profile.university_group}` : ''}
-              </p>
+        <div className="flex justify-between items-start space-x-4">
+          {/* Left side */}
+          <div className="flex items-center space-x-4">
+            {profile.avatar_url ? (
+              <img src={profile.avatar_url} alt={profile.full_name} className="h-20 w-20 rounded-2xl border border-white/15 object-cover" />
+            ) : (
+              <div className="h-20 w-20 rounded-2xl border border-white/15 bg-white/5 flex items-center justify-center text-white text-lg font-medium">
+                {profile.full_name?.[0] ?? 'U'}
+              </div>
             )}
-            {(profile.course || profile.year_level) && (
-              <p className="mt-0.5 text-sm text-slate-400">
-                {profile.course ?? ''}{profile.year_level ? ` – ${profile.year_level}` : ''}
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight text-white">{profile.full_name}</h1>
+              <p className="text-xs text-slate-300">{profile.professional_title}</p>
+              {profile.university && (
+                <p className="mt-1 text-xs border border-white/10 bg-white/[0.04] px-2 py-0.5 rounded text-slate-300 inline-block">
+                  {profile.university}{profile.university_group ? ` – ${profile.university_group}` : ''}
+                </p>
+              )}
+              {(profile.course || profile.year_level) && (
+                <p className="mt-0.5 text-xs text-slate-300">
+                  {profile.course ?? ''}{profile.year_level ? ` – ${profile.year_level}` : ''}
+                </p>
+              )}
+              <p className="mt-0.5 flex items-center text-xs text-slate-300">
+                <MapPin className="h-3 w-3 mr-1" />{profile.location}
               </p>
+            </div>
+          </div>
+          {/* Right side actions */}
+          <div className="flex space-x-2">
+            {(!user || (user && user.id !== profile.id)) && (
+              <button
+                onClick={handleMessageClick}
+                className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200"
+              >
+                <MessageCircle className="h-4 w-4" /> Message
+              </button>
             )}
-            <p className="mt-0.5 text-sm text-slate-400">{profile.location}</p>
+            <button
+              onClick={handleCopyLink}
+              className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
+            >
+              <Clipboard className="h-3 w-3" /> {copyFeedback ? 'Copied' : 'Copy Link'}
+            </button>
+            {profile.contact_email && (
+              <a
+                href={`mailto:${profile.contact_email}`}
+                className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
+              >
+                <Mail className="h-3 w-3" /> Email
+              </a>
+            )}
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex space-x-3">
-{(!user || (user && user.id !== profile.id)) && (
-          <button onClick={handleMessageClick} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
-            <MessageCircle className="h-4 w-4" /> Message
-          </button>
-        )}
-          <button onClick={handleCopyLink} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
-            <Clipboard className="h-4 w-4" /> Copy Link
-          </button>
-          {profile.contact_email && (
-            <a href={`mailto:${profile.contact_email}`} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
-              <Mail className="h-4 w-4" /> Email
-            </a>
-          )}
-          {profile.resume_url && (
-            <a href={profile.resume_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
-              <Mail className="h-4 w-4" /> GitHub
-            </a>
-          )}
+        {/* Divider */}
+        <hr className="my-6 border-t border-white/10" />
+
+        {/* Content Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Left column */}
+          <div>
+            {/* About */}
+            {profile.bio && (
+              <section className="mb-6">
+                <h2 className="text-xl font-semibold text-white mb-2">ABOUT</h2>
+                <p className="text-sm text-slate-200 whitespace-pre-line">{profile.bio}</p>
+              </section>
+            )}
+            {/* Organizations */}
+            {profile.organizations && profile.organizations.length > 0 && (
+              <section>
+                <h2 className="text-xl font-semibold text-white mb-2">ORGANIZATIONS</h2>
+                <ul className="space-y-2">
+                  {profile.organizations.map((org, idx) => (
+                    <li
+                      key={idx}
+                      className="rounded-xl border border-white/8 bg-white/[0.02] p-3.5 text-sm text-slate-200"
+                    >
+                      <strong>{org.name}</strong> – {org.role}
+                      <span className="float-right">{org.period}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+
+          {/* Right column */}
+          <div>
+            {/* Skills */}
+            {profile.skills && profile.skills.length > 0 && (
+              <section className="mb-6">
+                <h2 className="text-xl font-semibold text-white mb-2">SKILLS</h2>
+                <div className="flex flex-wrap gap-2">
+                  {profile.skills.map((skill, idx) => (
+                    <span
+                      key={idx}
+                      className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200"
+                    >{skill}</span>
+                  ))}
+                </div>
+              </section>
+            )}
+            {/* Interests */}
+            {profile.interests && profile.interests.length > 0 && (
+              <section className="mb-6">
+                <h2 className="text-xl font-semibold text-white mb-2">INTERESTS</h2>
+                <div className="flex flex-wrap gap-2">
+                  {profile.interests.map((interest, idx) => (
+                    <span
+                      key={idx}
+                      className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200"
+                    >{interest}</span>
+                  ))}
+                </div>
+              </section>
+            )}
+            {/* Academic Achievements */}
+            {profile.achievements && profile.achievements.length > 0 && (
+              <section>
+                <h2 className="text-xl font-semibold text-white mb-2">ACADEMIC ACHIEVEMENTS</h2>
+                <div className="space-y-2">
+                  {profile.achievements.map((a, idx) => (
+                    <div key={idx} className="text-sm text-slate-200">{a}</div>
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
         </div>
 
-        {/* Bio */}
-        {profile.bio && (
-          <section>
-            <h2 className="text-xl font-semibold text-white">ABOUT</h2>
-            <p className="mt-2 text-slate-200 whitespace-pre-line">{profile.bio}</p>
-          </section>
-        )}
-
-        {/* Skills */}
-        {profile.skills && profile.skills.length > 0 && (
-          <section>
-            <h2 className="text-xl font-semibold text-white">SKILLS</h2>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {profile.skills.map((skill, idx) => (
-                <li key={idx} className="rounded-full bg-white/10 px-3 py-1 text-sm text-white">
-                  {skill}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* Interests */}
-        {profile.interests && profile.interests.length > 0 && (
-          <section>
-            <h2 className="text-xl font-semibold text-white">INTERESTS</h2>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {profile.interests.map((interest, idx) => (
-                <li key={idx} className="rounded-full bg-white/10 px-3 py-1 text-sm text-white">
-                  {interest}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* Organizations */}
-        {profile.organizations && profile.organizations.length > 0 && (
-          <section>
-            <h2 className="text-xl font-semibold text-white">ORGANIZATIONS</h2>
-            <ul className="mt-2 space-y-1">
-              {profile.organizations.map((org, idx) => (
-                <li key={idx} className="text-slate-200">
-                  <strong>{org.name}</strong> – {org.role} ({org.period})
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* Academic Achievements */}
-        {profile.achievements && profile.achievements.length > 0 && (
-          <section>
-            <h2 className="text-xl font-semibold text-white">ACADEMIC ACHIEVEMENTS</h2>
-            <ul className="mt-2 list-disc list-inside text-slate-200">
-              {profile.achievements.map((a, idx) => (
-                <li key={idx}>{a}</li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {/* Projects */}
+        {/* Projects (optional, keep existing styling) */}
         {projects.length > 0 && (
-          <section>
-            <h2 className="text-xl font-semibold text-white">PROJECTS</h2>
-            <ul className="mt-4 space-y-4">
+          <section className="mt-8">
+            <h2 className="text-xl font-semibold text-white mb-4">PROJECTS</h2>
+            <ul className="space-y-4">
               {projects.map((proj) => (
                 <li key={proj.id} className="rounded-lg bg-white/5 p-4">
                   <h3 className="font-medium text-white">{proj.title}</h3>
-                  {proj.description && <p className="mt-1 text-sm text-slate-300">{proj.description}</p>}
+                  {proj.description && (
+                    <p className="mt-1 text-sm text-slate-300">{proj.description}</p>
+                  )}
                 </li>
               ))}
             </ul>
@@ -268,31 +290,33 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
 
         {/* Social Links */}
         {profile.social_links && profile.social_links.length > 0 && (
-          <section>
-            <h2 className="text-xl font-semibold text-white">LINKS</h2>
-            <ul className="mt-4 space-y-2">
+          <section className="mt-8">
+            <h2 className="text-xl font-semibold text-white mb-2">LINKS</h2>
+            <div className="flex flex-wrap gap-2">
               {profile.social_links.map((ln, idx) => (
-                <li key={idx}>
-                  <a href={ln.url} target="_blank" rel="noopener noreferrer" className="text-blue-400 underline">
-                    {ln.name}
-                  </a>
-                </li>
+                <a
+                  key={idx}
+                  href={ln.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1 border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
+                >
+                  {ln.name}
+                </a>
               ))}
-            </ul>
+            </div>
           </section>
         )}
+
+        {/* Footer */}
+        <hr className="my-6 border-t border-white/10" />
+        <div className="flex justify-between text-xs text-slate-400">
+          <span>Discover Students · Powered by UniLinked</span>
+          <Link to="/" className="underline hover:text-white">Home</Link>
+        </div>
       </div>
 
-      {/* Floating Message button – visible to any non‑owner */}
-      {profile && user?.id !== profile.id && (
-        <button
-          onClick={handleMessageClick}
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-lg hover:bg-blue-500"
-        >
-          Message
-        </button>
-      )}
-
+      {/* Chat Drawer */}
       <ChatDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
