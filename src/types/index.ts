@@ -1,3 +1,4 @@
+// Types definitions (cleaned, stray closing brace removed)
 export type ModalType =
   | null
   | 'login'
@@ -164,16 +165,5 @@ export interface MessageRecord {
   receiver_id: string;
   content: string;
   is_read: boolean;
-  created_at: string;
-}
-  id: string;
-  card_uid: string;
-  user_id: string | null;
-  card_edition: 'student' | 'signature';
-  label: string;
-  status: 'unassigned' | 'active' | 'disabled';
-  tap_count: number;
-  paired_at: string | null;
-  last_tapped_at: string | null;
   created_at: string;
 }
