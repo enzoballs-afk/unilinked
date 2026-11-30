@@ -14,10 +14,7 @@ interface PublicPortfolioPageProps {
   initialProjects?: ProjectRecord[];
 }
 
-export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
-  initialProfile,
-  initialProjects,
-}) => {
+export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({ initialProfile, initialProjects }) => {
   const { username = '' } = useParams<{ username: string }>();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -110,9 +107,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
         >
           Try Again
         </button>
-        <Link to="/" className="mt-2 rounded-lg border border-white/12 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-white/[0.06]">
-          Home
-        </Link>
+        <Link to="/" className="mt-2 rounded-lg border border-white/12 px-4 py-2 text-xs font-medium text-slate-300 hover:bg-white/[0.06]">Home</Link>
       </div>
     );
   }
@@ -125,12 +120,8 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
         <p className="mt-2 max-w-md text-sm text-slate-400">
           No published student portfolio exists at <span className="font-mono text-slate-300">/u/{username}</span>.
         </p>
-        <Link to="/discover" className="mt-4 rounded-lg border border-white/12 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/[0.06]">
-          Browse Campus Discovery
-        </Link>
-        <Link to="/" className="mt-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-[#060911] hover:bg-slate-200">
-          Back to UniLinked
-        </Link>
+        <Link to="/discover" className="mt-4 rounded-lg border border-white/12 px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/[0.06]">Browse Campus Discovery</Link>
+        <Link to="/" className="mt-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-[#060911] hover:bg-slate-200">Back to UniLinked</Link>
       </div>
     );
   }
@@ -142,11 +133,16 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
         <BrandLogo />
         <div className="flex items-center space-x-4 text-sm text-slate-300">
           <Link to="/discover" className="hover:text-white">Discover</Link>
-          <Link to="/dashboard" className="hover:text-white">Dashboard</Link>
           {user ? (
-            <Link to="/profile" className="hover:text-white">Profile</Link>
+            <>
+              <Link to="/dashboard" className="hover:text-white">Dashboard</Link>
+              <Link to="/profile" className="hover:text-white ml-4">Profile</Link>
+            </>
           ) : (
-            <Link to="/login" className="hover:text-white">Sign in</Link>
+            <>
+              <Link to="/login" className="hover:text-white">Log in</Link>
+              <Link to="/register" className="ml-4 bg-white text-[#060911] hover:bg-slate-200 rounded-full px-3 py-1 text-xs font-medium">Get Started</Link>
+            </>
           )}
         </div>
       </nav>
@@ -155,7 +151,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
       <div className="h-28 sm:h-32 w-full border-b border-white/10 bg-gradient-to-r from-[#0B101D] via-[#0E1526] to-[#090D16]" />
 
       {/* Main content */}
-      <div className="flex-1 w-full max-w-[1400px] mx-auto px-6 lg:px-12 flex flex-col">
+      <div className="flex-1 w-full px-6 lg:px-12 flex flex-col">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 flex-1">
           {/* Left sidebar */}
           <aside className="lg:col-span-4 flex flex-col space-y-6">
@@ -182,7 +178,7 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                 {(profile.course || profile.year_level) && (
                   <span className="flex items-center space-x-1">
                     <GraduationCap className="h-3 w-3" />
-                    <span>{profile.course ?? ''}{profile.year_level ? ` – ${profile.year_level}` : ''}</span>
+                    <span>{profile.course ?? ''}{profile.year_level ? ` – ${profile.year_level?.replace(/^[-–—\s]+/, '')}` : ''}</span>
                   </span>
                 )}
                 {profile.location && (
@@ -196,32 +192,21 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
             {/* Action buttons */}
             <div className="flex space-x-2">
               {(!user || (user && user.id !== profile.id)) && (
-                <button
-                  onClick={handleMessageClick}
-                  className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200"
-                >
+                <button onClick={handleMessageClick} className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-[#060911] hover:bg-slate-200">
                   <MessageCircle className="h-4 w-4" /> Message
                 </button>
               )}
-              <button
-                onClick={handleCopyLink}
-                className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
-              >
+              <button onClick={handleCopyLink} className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]">
                 <Clipboard className="h-3 w-3" /> {copyFeedback ? 'Copied' : 'Copy Link'}
               </button>
               {profile.contact_email && (
-                <a
-                  href={`mailto:${profile.contact_email}`}
-                  className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]"
-                >
+                <a href={`mailto:${profile.contact_email}`} className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]">
                   <Mail className="h-3 w-3" /> Email
                 </a>
               )}
             </div>
-
             <hr className="border-t border-white/10" />
-
-            {/* Skills, Interests, Links */}
+            {/* Skills */}
             {profile.skills && profile.skills.length > 0 && (
               <section>
                 <h2 className="text-sm font-medium text-slate-400 mb-2">Skills</h2>
@@ -232,23 +217,24 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                 </div>
               </section>
             )}
+            {/* Interests */}
             {profile.interests && profile.interests.length > 0 && (
               <section>
                 <h2 className="text-sm font-medium text-slate-400 mb-2 mt-4">Interests</h2>
                 <div className="flex flex-wrap gap-2">
-                  {profile.interests.map((interest, i) => (
-                    <span key={i} className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200">{interest}</span>
+                  {profile.interests.flatMap((interest) => interest.split('|').map((s) => s.trim()).filter(Boolean)).map((pill, i) => (
+                    <span key={i} className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs text-slate-200">{pill}</span>
                   ))}
                 </div>
               </section>
             )}
+            {/* Links */}
             {profile.social_links && profile.social_links.length > 0 && (
               <section>
                 <h2 className="text-sm font-medium text-slate-400 mb-2 mt-4">Links</h2>
                 <div className="flex flex-wrap gap-2">
                   {profile.social_links.map((ln, i) => (
-                    <a key={i} href={ln.url} target="_blank" rel="noopener noreferrer"
-                      className="flex items-center gap-1 border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]">
+                    <a key={i} href={ln.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-slate-200 hover:bg-white/[0.08]">
                       {ln.name}
                     </a>
                   ))}
@@ -256,7 +242,6 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
               </section>
             )}
           </aside>
-
           {/* Right main content */}
           <section className="lg:col-span-8 pt-6 lg:pt-8 flex flex-col space-y-8">
             {/* About */}
@@ -266,7 +251,6 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                 <p className="text-sm text-slate-200 whitespace-pre-line">{profile.bio}</p>
               </div>
             )}
-
             {/* Projects */}
             {projects.length > 0 && (
               <div>
@@ -281,7 +265,6 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                 </div>
               </div>
             )}
-
             {/* Organizations */}
             {profile.organizations && profile.organizations.length > 0 && (
               <div>
@@ -301,17 +284,16 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
                 </div>
               </div>
             )}
-
             {/* Academic Achievements */}
             {profile.achievements && profile.achievements.length > 0 && (
               <div>
                 <h2 className="text-base font-semibold text-white mb-2">Academic Achievements</h2>
                 <div className="space-y-3">
-                  {profile.achievements.map((a, i) => (
+                  {profile.achievements.map((ach, i) => (
                     <div key={i} className="rounded-xl border border-white/10 bg-white/[0.02] p-4 flex items-center justify-between">
                       <div className="flex items-center space-x-2 text-slate-400">
                         <Award className="h-4 w-4" />
-                        <span>{a}</span>
+                        <span>{ach}</span>
                       </div>
                     </div>
                   ))}
@@ -320,20 +302,8 @@ export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
             )}
           </section>
         </div>
-        {/* Footer */}
-        <footer className="border-t border-white/10 px-6 lg:px-12 py-6 mt-auto flex justify-between text-xs text-slate-400">
-          <span>Discover Students · Powered by UniLinked</span>
-          <Link to="/" className="underline hover:text-white">Home</Link>
-        </footer>
       </div>
-
-      {/* Chat Drawer */}
-      <ChatDrawer
-        isOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        otherUserId={chatUserId}
-        otherUserName={chatUserName}
-      />
+      <ChatDrawer isOpen={drawerOpen} onClose={() => setDrawerOpen(false)} otherUserId={chatUserId} otherUserName={chatUserName} />
     </div>
   );
 };
