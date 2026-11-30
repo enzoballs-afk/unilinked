@@ -1,8 +1,7 @@
 import { MessageSquare } from 'lucide-react';
 import { fetchConversationThreads, subscribeToMessages } from '../lib/messageService';
 import { ChatDrawer } from '../components/ui/ChatDrawer';
-import { useAuth } from '../contexts/AuthContext';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 import { Link } from 'react-router-dom';
 import {
@@ -36,12 +35,12 @@ import type {
 } from '../types';
 
 export const DashboardPage: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const { user, signOut } = useAuth();
   // Add new Messages tab
   const [threads, setThreads] = useState<Array<{ otherUserId: string; lastMessage: any; unreadCount: number }>>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedThreadId, setSelectedThreadId] = useState<string>('');
-  const { user } = useAuth();
 
   // Load conversation threads on mount and when user changes
   useEffect(() => {
@@ -66,34 +65,7 @@ export const DashboardPage: React.FC = () => {
     };
   }, [user]);
 
-  // Add Messages tab to tabs array (insert after 'nfc')
-  const tabs: { id: DashboardTab; label: string; icon: React.ReactNode }[] = [
-    {
-      id: 'overview',
-      label: 'Overview',
-      icon: <LayoutDashboard className="h-4 w-4" />, 
-    },
-    {
-      id: 'editor',
-      label: 'Edit Portfolio',
-      icon: <Pencil className="h-4 w-4" />, 
-    },
-    {
-      id: 'nfc',
-      label: 'NFC Cards',
-      icon: <Nfc className="h-4 w-4" />, 
-    },
-    {
-      id: 'messages',
-      label: 'Messages',
-      icon: <MessageSquare className="h-4 w-4" />, 
-    },
-    {
-      id: 'settings',
-      label: 'Account Settings',
-      icon: <Settings className="h-4 w-4" />, 
-    },
-  ];
+  
 
   // Render Messages tab content
   const renderMessagesTab = () => (
@@ -240,7 +212,7 @@ export const DashboardPage: React.FC = () => {
 
           <div className="flex items-center gap-2.5">
             {profile && (
-              <>
+  
                 <button
                   type="button"
                   onClick={() =>
