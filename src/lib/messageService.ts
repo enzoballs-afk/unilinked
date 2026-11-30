@@ -49,20 +49,7 @@ export async function fetchConversationThreads(): Promise<Array<{ otherUserId: s
     unreadCount,
   }));
 }
-: Promise<MessageRecord[]> {
-  const sb = requireSupabase();
-  const uid = sb.auth.user()?.id;
-  if (!uid) throw new Error('User not authenticated');
-  const { data, error } = await sb
-    .from('messages')
-    .select('*')
-    .or(`sender_id.eq.${uid},receiver_id.eq.${uid}`)
-    .and(`sender_id.eq.${otherUserId},receiver_id.eq.${uid}`)
-    .or(`sender_id.eq.${uid},receiver_id.eq.${otherUserId}`)
-    .order('created_at', { ascending: false });
-  if (error) throw error;
-  return data as MessageRecord[];
-}
+
 
 /** Send a new message */
 export async function sendMessage(
