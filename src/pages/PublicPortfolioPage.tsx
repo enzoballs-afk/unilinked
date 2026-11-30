@@ -28,6 +28,39 @@ import {
   recordPortfolioView,
 } from '../lib/portfolioService';
 import { isSupabaseConfigured } from '../lib/supabase';
+import type { PortfolioTheme, ProfileRecord, ProjectRecord } from '../types';
+import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { ChatDrawer } from '../components/ui/ChatDrawer';
+import { Link, useParams } from 'react-router-dom';
+import {
+  AlertCircle,
+  ArrowUpRight,
+  Award,
+  Briefcase,
+  Check,
+  Copy,
+  ExternalLink,
+  FileDown,
+  Github,
+  Globe,
+  GraduationCap,
+  Linkedin,
+  Loader2,
+  Mail,
+  MapPin,
+  RefreshCw,
+  Twitter,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { BrandLogo } from '../components/ui/BrandLogo';
+import { getUniversityAccent } from '../data/universities';
+import {
+  fetchPublicPortfolio,
+  recordPortfolioView,
+} from '../lib/portfolioService';
+import { isSupabaseConfigured } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { ChatDrawer } from '../components/ui/ChatDrawer';

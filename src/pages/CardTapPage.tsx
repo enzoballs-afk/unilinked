@@ -12,6 +12,20 @@ export const CardTapPage: React.FC = () => {
   const { cardCode = '' } = useParams<{ cardCode: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chatUserId, setChatUserId] = useState<string>('');
+  const [chatUserName, setChatUserName] = useState<string>('');
+
+  const handleMessageClick = () => {
+    if (!user) {
+      const returnUrl = encodeURIComponent(window.location.href);
+      navigate(`/login?redirect=${returnUrl}`);
+      return;
+    }
+    setChatUserId(profile?.id || '');
+    setChatUserName(profile?.username || '');
+    setDrawerOpen(true);
+  };
 
   const [card, setCard] = useState<CardRecord | null>(null);
   const [profile, setProfile] = useState<ProfileRecord | null>(null);
