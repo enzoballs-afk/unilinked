@@ -1,4 +1,5 @@
 import type {
+  CardRecord,
   NfcCardRecord,
   ProfileRecord,
   ProjectRecord,
@@ -293,6 +294,76 @@ export async function recordPortfolioView(username: string): Promise<void> {
   } catch {
     // Gracefully ignore if migration 003 has not been applied yet
   }
+}
+
+export async function fetchCardWithProfile(cardCode: string): Promise<{
+  card: CardRecord | null;
+  profile: ProfileRecord | null;
+  projects: ProjectRecord[];
+}> {
+  const sb = requireSupabase();
+  const cleanCode = cardCode.trim().toUpperCase();
+
+  const { data: card, error: cardError } = await sb
+    .from('cards')
+    .select('*')
+    .eq('card_code', cleanCode)
+    .maybeSingle();
+
+  if (cardError) throw cardError;
+  if (!card) {
+    return { card: null, profile: null, projects: [] };
+  }
+
+  const typedCard = card as CardRecord;
+  if (!typedCard.is_active || !typedCard.owner_id) {
+    return { card: typedCard, profile: null, projects: [] };
+  }
+
+  const [profileRes, projectsRes] = await Promise.all([
+    sb
+      .from('profiles')
+      .select('*')
+      .eq('id', typedCard.owner_id)
+      .maybeSingle(),
+    sb
+      .from('projects')
+      .select('*')
+      .eq('user_id', typedCard.owner_id)
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false }),
+  ]);
+
+  if (profileRes.error) throw profileRes.error;
+  if (projectsRes.error) throw projectsRes.error;
+
+  return {
+    card: typedCard,
+    profile: (profileRes.data as ProfileRecord | null) ?? null,
+    projects: (projectsRes.data ?? []) as ProjectRecord[],
+  };
+}
+
+export async function claimCardByCode(
+  cardCode: string,
+  userId: string
+): Promise<CardRecord> {
+  const sb = requireSupabase();
+  const cleanCode = cardCode.trim().toUpperCase();
+
+  const { data, error } = await sb
+    .from('cards')
+    .update({
+      owner_id: userId,
+      claimed_at: new Date().toISOString(),
+    })
+    .eq('card_code', cleanCode)
+    .eq('is_active', true)
+    .select('*')
+    .single();
+
+  if (error) throw error;
+  return data as CardRecord;
 }
 
 export async function resolveNfcCard(cardUid: string): Promise<{

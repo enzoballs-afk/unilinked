@@ -43,15 +43,34 @@ const getSocialIcon = (name: string) => {
   }
 };
 
-export const PublicPortfolioPage: React.FC = () => {
+interface PublicPortfolioPageProps {
+  initialProfile?: ProfileRecord | null;
+  initialProjects?: ProjectRecord[];
+}
+
+export const PublicPortfolioPage: React.FC<PublicPortfolioPageProps> = ({
+  initialProfile,
+  initialProjects,
+}) => {
   const { username = '' } = useParams<{ username: string }>();
-  const [profile, setProfile] = useState<ProfileRecord | null>(null);
-  const [projects, setProjects] = useState<ProjectRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState<ProfileRecord | null>(
+    initialProfile ?? null
+  );
+  const [projects, setProjects] = useState<ProjectRecord[]>(
+    initialProjects ?? []
+  );
+  const [loading, setLoading] = useState(!initialProfile);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
   const loadPortfolio = useCallback(async () => {
+    if (initialProfile) {
+      setProfile(initialProfile);
+      setProjects(initialProjects ?? []);
+      setLoading(false);
+      return;
+    }
+
     if (!isSupabaseConfigured) {
       setErrorMsg('Supabase is not configured in this environment.');
       setLoading(false);
@@ -74,7 +93,7 @@ export const PublicPortfolioPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [username]);
+  }, [username, initialProfile, initialProjects]);
 
   useEffect(() => {
     void loadPortfolio();

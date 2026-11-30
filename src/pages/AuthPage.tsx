@@ -16,7 +16,11 @@ import {
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../contexts/AuthContext';
-import { pairNfcCard, upsertOwnProfile } from '../lib/portfolioService';
+import {
+  claimCardByCode,
+  pairNfcCard,
+  upsertOwnProfile,
+} from '../lib/portfolioService';
 
 export type AuthMode = 'login' | 'signup' | 'forgot-password' | 'reset-password';
 
@@ -65,17 +69,26 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
     const finalize = async () => {
       if (cardUid) {
         try {
-          await pairNfcCard(cardUid, 'signature', 'Primary NFC Card');
+          await claimCardByCode(cardUid, user.id);
           await upsertOwnProfile(user.id, { is_published: true });
-        } catch (err) {
           if (active) {
-            setErrorMsg(
-              err instanceof Error
-                ? err.message
-                : 'Signed in, but could not pair that NFC card.'
-            );
+            navigate(`/c/${encodeURIComponent(cardUid)}`, { replace: true });
           }
           return;
+        } catch {
+          try {
+            await pairNfcCard(cardUid, 'signature', 'UniLinked Card');
+            await upsertOwnProfile(user.id, { is_published: true });
+          } catch (err) {
+            if (active) {
+              setErrorMsg(
+                err instanceof Error
+                  ? err.message
+                  : 'Signed in, but could not pair that NFC card.'
+              );
+            }
+            return;
+          }
         }
       }
       if (active) {
@@ -223,7 +236,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-sky-400/25 bg-sky-400/[0.08] px-3 py-1.5 text-xs font-medium text-sky-200">
             <Nfc className="h-3.5 w-3.5" />
             <span>
-              Pairing NFC Card: <strong className="font-mono">{cardUid}</strong>
+              Activating Card: <strong className="font-mono">{cardUid}</strong>
             </span>
           </div>
         )}

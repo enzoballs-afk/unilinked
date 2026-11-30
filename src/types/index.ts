@@ -136,6 +136,14 @@ export interface ProjectRecord {
   updated_at: string;
 }
 
+export interface CardRecord {
+  id: string;
+  card_code: string;
+  owner_id: string | null;
+  is_active: boolean;
+  claimed_at: string | null;
+}
+
 export interface NfcCardRecord {
   id: string;
   card_uid: string;

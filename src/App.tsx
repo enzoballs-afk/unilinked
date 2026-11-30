@@ -3,6 +3,7 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
 import { AuthPage } from './pages/AuthPage';
 import { CampusDiscoveryPage } from './pages/CampusDiscoveryPage';
+import { CardTapPage } from './pages/CardTapPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LandingPage } from './pages/LandingPage';
 import { NfcTapPage } from './pages/NfcTapPage';
@@ -36,6 +37,7 @@ export function App() {
             }
           />
           <Route path="/u/:username" element={<PublicPortfolioPage />} />
+          <Route path="/c/:cardCode" element={<CardTapPage />} />
           <Route path="/card/:uid" element={<NfcTapPage />} />
           <Route path="/tap/:cardUid" element={<NfcTapPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
