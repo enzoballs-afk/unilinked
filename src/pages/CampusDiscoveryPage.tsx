@@ -24,7 +24,7 @@ export const CampusDiscoveryPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(searchParams.get('q') ?? '');
   const [universityFilter, setUniversityFilter] = useState(
     searchParams.get('university') ?? ''
   );
@@ -33,7 +33,9 @@ export const CampusDiscoveryPage: React.FC = () => {
 
   useEffect(() => {
     const paramUni = searchParams.get('university') ?? '';
+    const paramQ = searchParams.get('q') ?? '';
     setUniversityFilter(paramUni);
+    setQuery(paramQ);
   }, [searchParams]);
 
   useEffect(() => {
@@ -97,7 +99,8 @@ export const CampusDiscoveryPage: React.FC = () => {
         !q ||
         student.full_name.toLowerCase().includes(q) ||
         student.username.toLowerCase().includes(q) ||
-        student.professional_title.toLowerCase().includes(q);
+        student.professional_title.toLowerCase().includes(q) ||
+        (student.university ?? '').toLowerCase().includes(q);
 
       const matchesUni =
         !uni || (student.university ?? '').toLowerCase() === uni;
@@ -172,11 +175,13 @@ export const CampusDiscoveryPage: React.FC = () => {
             onChange={(e) => {
               const val = e.target.value;
               setUniversityFilter(val);
+              const next = new URLSearchParams(searchParams);
               if (val) {
-                setSearchParams({ university: val });
+                next.set('university', val);
               } else {
-                setSearchParams({});
+                next.delete('university');
               }
+              setSearchParams(next);
             }}
             className="w-full rounded-lg border border-white/12 bg-[#060911] px-3.5 py-2.5 text-sm text-white focus:border-white/30 focus:outline-none"
           >

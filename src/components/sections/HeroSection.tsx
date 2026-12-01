@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Compass, GraduationCap } from 'lucide-react';
+import { ArrowRight, Compass } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 import type { ModalType } from '../../types';
 import { Button } from '../ui/Button';
 import { InteractiveNfcCard } from '../ui/InteractiveNfcCard';
@@ -10,6 +11,8 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal }) => {
+  const { user } = useAuth();
+
   return (
     <section
       id="home"
@@ -28,11 +31,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal }) => {
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Centered Student Networking Headline, Subtitle & Two Clear CTAs */}
         <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-slate-300">
-            <GraduationCap className="h-3.5 w-3.5 text-sky-300" />
-            <span>Built for universities, U-Belt &amp; Philippine University Students</span>
-          </div>
-
           <h1 className="font-display text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl lg:text-[3.15rem] lg:leading-[1.1]">
             Your Campus. Your Identity. One Tap Away.
           </h1>
@@ -44,15 +42,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenModal }) => {
           </p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Button
-              variant="primary"
-              size="lg"
-              className="w-full sm:w-auto"
-              onClick={() => onOpenModal('get-started')}
-            >
-              Sign Up Free
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            {user ? (
+              <Link to="/dashboard" className="w-full sm:w-auto">
+                <Button variant="primary" size="lg" className="w-full sm:w-auto">
+                  Go to Dashboard
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            ) : (
+              <Button
+                variant="primary"
+                size="lg"
+                className="w-full sm:w-auto"
+                onClick={() => onOpenModal('get-started')}
+              >
+                Sign Up Free
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            )}
 
             <Link to="/discover" className="w-full sm:w-auto">
               <Button variant="secondary" size="lg" className="w-full sm:w-auto">

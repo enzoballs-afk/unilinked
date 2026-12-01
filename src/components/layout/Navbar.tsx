@@ -1,8 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { LayoutDashboard, Loader2, LogOut, Menu, Search, X } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { NAV_LINKS } from '../../data/tapfolioData';
+import {
+  searchPublishedStudents,
+  type StudentSearchResult,
+} from '../../lib/portfolioService';
 import type { ModalType } from '../../types';
 import { BrandLogo } from '../ui/BrandLogo';
 import { Button } from '../ui/Button';
@@ -10,6 +14,182 @@ import { Button } from '../ui/Button';
 interface NavbarProps {
   onOpenModal?: (modal: ModalType) => void;
 }
+
+interface StudentSearchBoxProps {
+  onNavigate?: () => void;
+  className?: string;
+}
+
+const StudentSearchBox: React.FC<StudentSearchBoxProps> = ({
+  onNavigate,
+  className = '',
+}) => {
+  const navigate = useNavigate();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<StudentSearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setResults([]);
+      setSearching(false);
+      setOpen(false);
+      return;
+    }
+
+    let cancelled = false;
+    setSearching(true);
+    setOpen(true);
+
+    const timer = window.setTimeout(() => {
+      searchPublishedStudents(trimmed)
+        .then((rows) => {
+          if (!cancelled) {
+            setResults(rows);
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setResults([]);
+          }
+        })
+        .finally(() => {
+          if (!cancelled) {
+            setSearching(false);
+          }
+        });
+    }, 180);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    setOpen(false);
+    onNavigate?.();
+    navigate(`/discover?q=${encodeURIComponent(trimmed)}`);
+  };
+
+  const handleSelectProfile = (username: string) => {
+    setOpen(false);
+    setQuery('');
+    onNavigate?.();
+    navigate(`/u/${username}`);
+  };
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <form onSubmit={handleSubmit} role="search" className="relative">
+        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onFocus={() => {
+            if (query.trim()) setOpen(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setOpen(false);
+            }
+          }}
+          placeholder="Search students..."
+          aria-label="Search students"
+          className="w-full rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 pl-8 text-sm text-white placeholder:text-slate-400 focus:border-white/25 focus:outline-none"
+        />
+      </form>
+
+      {open && query.trim() && (
+        <div className="absolute right-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-xl border border-white/10 bg-[#0B0F19] shadow-2xl shadow-black/70">
+          {searching ? (
+            <div className="flex items-center gap-2 px-3.5 py-3 text-xs text-slate-400">
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-slate-300" />
+              <span>Searching students...</span>
+            </div>
+          ) : results.length > 0 ? (
+            <ul className="divide-y divide-white/[0.06]">
+              {results.map((student) => (
+                <li key={student.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectProfile(student.username)}
+                    className="flex w-full cursor-pointer items-center gap-3 px-3.5 py-2.5 text-left transition hover:bg-white/[0.05]"
+                  >
+                    {student.avatar_url ? (
+                      <img
+                        src={student.avatar_url}
+                        alt={student.full_name}
+                        className="h-8 w-8 shrink-0 rounded-lg border border-white/10 object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06] text-xs font-semibold text-white">
+                        {(student.full_name || student.username || 'U')
+                          .charAt(0)
+                          .toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-white">
+                        {student.full_name || student.username}
+                      </p>
+                      <p className="truncate text-xs text-slate-400">
+                        @{student.username}
+                        {student.university ? ` · ${student.university}` : ''}
+                      </p>
+                    </div>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="px-3.5 py-3 text-xs text-slate-400">
+              No matching students found.
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              const trimmed = query.trim();
+              setOpen(false);
+              onNavigate?.();
+              navigate(`/discover?q=${encodeURIComponent(trimmed)}`);
+            }}
+            className="flex w-full cursor-pointer items-center justify-between border-t border-white/[0.08] bg-white/[0.02] px-3.5 py-2 text-left text-xs font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
+          >
+            <span className="truncate">
+              Search &ldquo;{query.trim()}&rdquo; in Discover
+            </span>
+            <span className="ml-2 shrink-0 text-[10px] text-slate-500">
+              Enter ↵
+            </span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const Navbar: React.FC<NavbarProps> = () => {
   const { user, signOut } = useAuth();
@@ -31,7 +211,7 @@ export const Navbar: React.FC<NavbarProps> = () => {
 
   const renderNavItem = (label: string, href: string) => {
     const isActive = location.pathname === href;
-    const baseClass = `rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150 ${
+    const baseClass = `rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
       isActive
         ? 'bg-white/[0.08] text-white'
         : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
@@ -62,11 +242,11 @@ export const Navbar: React.FC<NavbarProps> = () => {
     >
       <nav
         aria-label="Primary Navigation"
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8"
+        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8"
       >
         <Link
           to="/"
-          className="rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+          className="shrink-0 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
         >
           <BrandLogo />
         </Link>
@@ -78,8 +258,9 @@ export const Navbar: React.FC<NavbarProps> = () => {
           ))}
         </ul>
 
-        {/* Desktop Action Buttons */}
+        {/* Desktop Search & Action Buttons */}
         <div className="hidden items-center gap-2 md:flex">
+          <StudentSearchBox className="w-44 lg:w-52" />
           {user ? (
             <>
               <Button
@@ -134,6 +315,10 @@ export const Navbar: React.FC<NavbarProps> = () => {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="border-t border-white/[0.08] bg-[#060911] px-4 pb-6 pt-3 shadow-[0_24px_48px_rgba(0,0,0,0.9)] md:hidden">
+          <StudentSearchBox
+            onNavigate={() => setMobileMenuOpen(false)}
+            className="mb-3"
+          />
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
               <li key={link.href} className="py-0.5">

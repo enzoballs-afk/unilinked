@@ -4,7 +4,7 @@ import type {
   ProfileRecord,
   ProjectRecord,
 } from '../types';
-import { requireSupabase } from './supabase';
+import { isSupabaseConfigured, requireSupabase } from './supabase';
 
 export interface ProfileCompletionItem {
   key: string;
@@ -283,6 +283,36 @@ export async function fetchPublishedStudents(): Promise<ProfileRecord[]> {
 
   if (error) throw error;
   return (data ?? []) as ProfileRecord[];
+}
+
+export type StudentSearchResult = Pick<
+  ProfileRecord,
+  'id' | 'username' | 'full_name' | 'university' | 'avatar_url'
+>;
+
+/** Search published public profiles by name, username, or university. */
+export async function searchPublishedStudents(
+  rawQuery: string,
+  limit = 6
+): Promise<StudentSearchResult[]> {
+  if (!isSupabaseConfigured) return [];
+  const clean = rawQuery.trim().replace(/[,()]/g, ' ').trim();
+  if (!clean) return [];
+
+  const sb = requireSupabase();
+  const pattern = `%${clean}%`;
+  const { data, error } = await sb
+    .from('profiles')
+    .select('id, username, full_name, university, avatar_url')
+    .eq('is_published', true)
+    .or(
+      `full_name.ilike.${pattern},username.ilike.${pattern},university.ilike.${pattern}`
+    )
+    .order('updated_at', { ascending: false })
+    .limit(limit);
+
+  if (error) throw error;
+  return (data ?? []) as StudentSearchResult[];
 }
 
 export async function recordPortfolioView(username: string): Promise<void> {
