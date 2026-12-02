@@ -6,6 +6,7 @@
 
 export const NAV_LINKS = [
   { label: 'Home', href: '/' },
+  { label: 'Feed', href: '/feed' },
   { label: 'Discover', href: '/discover' },
   { label: 'Universities', href: '/universities' },
   { label: 'Features', href: '/#features' },

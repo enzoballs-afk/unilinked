@@ -5,6 +5,7 @@ import { AuthPage } from './pages/AuthPage';
 import { CampusDiscoveryPage } from './pages/CampusDiscoveryPage';
 import { CardTapPage } from './pages/CardTapPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { FeedPage } from './pages/FeedPage';
 import { LandingPage } from './pages/LandingPage';
 import { NfcTapPage } from './pages/NfcTapPage';
 import { ProfilePage } from './pages/ProfilePage';
@@ -17,6 +18,7 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/feed" element={<FeedPage />} />
           <Route path="/discover" element={<CampusDiscoveryPage />} />
           <Route path="/universities" element={<UniversitiesPage />} />
           <Route path="/login" element={<AuthPage mode="login" />} />
