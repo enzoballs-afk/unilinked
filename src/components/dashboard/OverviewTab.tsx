@@ -165,12 +165,6 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({
                 >
                   Pair NFC Card
                 </Button>
-                <a
-                  href="/#pricing"
-                  className="text-xs font-medium text-slate-300 underline-offset-2 hover:text-white hover:underline"
-                >
-                  View Pricing
-                </a>
               </div>
             </div>
           ) : (

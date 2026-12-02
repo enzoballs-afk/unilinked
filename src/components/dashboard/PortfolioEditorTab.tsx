@@ -517,12 +517,6 @@ export const PortfolioEditorTab: React.FC<PortfolioEditorTabProps> = ({
               >
                 Pair NFC Card
               </button>
-              <a
-                href="/#pricing"
-                className="font-medium text-amber-100 underline-offset-2 hover:underline"
-              >
-                Pricing
-              </a>
             </div>
           </div>
         )}

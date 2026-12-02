@@ -462,7 +462,7 @@ export const InteractiveModal: React.FC<InteractiveModalProps> = ({
               {modalType === 'terms' && (
                 <>
                   <p>
-                    Hardware pricing and account flows shown here represent the UniLinked frontend interface.
+                    NFC card and account flows shown here represent the UniLinked frontend interface.
                   </p>
                   <p className="text-slate-400">
                     Physical NFC card orders, fulfillment timelines, and hosting terms apply upon production launch.

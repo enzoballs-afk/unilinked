@@ -59,18 +59,6 @@ export interface PortfolioProject {
   tags: string[];
 }
 
-export interface PricingTier {
-  id: 'free' | 'student-card' | 'signature-card';
-  name: string;
-  tagline: string;
-  price: string;
-  priceLabel: string;
-  featured?: boolean;
-  badge?: string;
-  ctaLabel: string;
-  features: string[];
-}
-
 // Cloud database records (Supabase PostgreSQL)
 export interface SocialLinkItem {
   name: string;

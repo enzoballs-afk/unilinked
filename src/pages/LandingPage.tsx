@@ -7,7 +7,6 @@ import { FeaturesSection } from '../components/sections/FeaturesSection';
 import { HeroSection } from '../components/sections/HeroSection';
 import { HowItWorksSection } from '../components/sections/HowItWorksSection';
 import { PortfolioPreviewSection } from '../components/sections/PortfolioPreviewSection';
-import { PricingSection } from '../components/sections/PricingSection';
 import { InteractiveModal } from '../components/ui/InteractiveModal';
 import { Toast } from '../components/ui/Toast';
 import { useAuth } from '../contexts/AuthContext';
@@ -18,7 +17,6 @@ export function LandingPage() {
   const navigate = useNavigate();
 
   const [modalType, setModalType] = useState<ModalType>(null);
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [selectedProject, setSelectedProject] =
     useState<PortfolioProject | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -35,14 +33,6 @@ export function LandingPage() {
       }
       setSelectedProject(null);
       setModalType(modal);
-    },
-    [navigate, user]
-  );
-
-  const handleSelectPlan = useCallback(
-    (planName: string, _modal: ModalType) => {
-      setSelectedPlan(planName);
-      navigate(user ? '/dashboard' : '/signup');
     },
     [navigate, user]
   );
@@ -80,14 +70,13 @@ export function LandingPage() {
             setSelectedProject(project);
           }}
         />
-        <PricingSection onSelectPlan={handleSelectPlan} />
       </main>
 
       <Footer onOpenModal={handleOpenModal} />
 
       <InteractiveModal
         modalType={modalType}
-        selectedPlan={selectedPlan}
+        selectedPlan={null}
         selectedProject={selectedProject}
         onClose={handleCloseModal}
         onNotify={handleNotify}

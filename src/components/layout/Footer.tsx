@@ -54,9 +54,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenModal }) => {
                   </a>
                 </li>
                 <li>
-                  <a href="/#pricing" className="transition hover:text-white">
-                    Pricing
-                  </a>
+                  <Link to="/profile" className="transition hover:text-white">
+                    Profile
+                  </Link>
                 </li>
               </ul>
             </div>

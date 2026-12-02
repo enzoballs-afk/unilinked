@@ -1,7 +1,6 @@
 ﻿import type {
   FeatureItem,
   PortfolioProject,
-  PricingTier,
   WorkflowStep,
 } from '../types';
 
@@ -10,7 +9,7 @@ export const NAV_LINKS = [
   { label: 'Discover', href: '/discover' },
   { label: 'Universities', href: '/universities' },
   { label: 'Features', href: '/#features' },
-  { label: 'Pricing', href: '/#pricing' },
+  { label: 'Profile', href: '/profile' },
 ] as const;
 
 export const FEATURES: FeatureItem[] = [
@@ -208,59 +207,5 @@ export const SAMPLE_PROJECTS: PortfolioProject[] = [
     outcome: 'Sub-second mobile profile load on iOS and Android',
     image: '/images/project-hardware.jpg',
     tags: ['NFC UX', 'Mobile Web', 'Supabase'],
-  },
-];
-
-export const PRICING_TIERS: PricingTier[] = [
-  {
-    id: 'free',
-    name: 'Student Digital Profile',
-    tagline:
-      'Everything students need to publish their portfolio, projects, and campus identity online.',
-    price: '$0',
-    priceLabel: 'Free forever',
-    ctaLabel: 'Create Free Profile',
-    features: [
-      'Personal unilinked.ph/u/username URL',
-      'University, course & year level display',
-      'Projects, skills, interests & orgs',
-      'Campus Discovery listing',
-      'Downloadable digital resume',
-    ],
-  },
-  {
-    id: 'student-card',
-    name: 'Student NFC Card',
-    tagline:
-      'Affordable one-time NFC card purchase built for college and university students.',
-    price: '₱499',
-    priceLabel: 'One-time card purchase',
-    badge: 'Student Edition',
-    ctaLabel: 'Get Student Card',
-    features: [
-      'Matte UniLinked Student NFC Card',
-      'Zero monthly or annual subscriptions',
-      'All portfolio themes unlocked',
-      'Unlimited project & org entries',
-      'Instant updates anytime',
-    ],
-  },
-  {
-    id: 'signature-card',
-    name: 'Signature NFC Card',
-    tagline:
-      'Anodized matte-navy NFC card for graduating seniors, org leads, and student builders.',
-    price: '₱899',
-    priceLabel: 'One-time card purchase',
-    featured: true,
-    badge: 'No Subscriptions',
-    ctaLabel: 'Get Signature Card',
-    features: [
-      'Anodized matte-navy UniLinked NFC Card',
-      'All portfolio themes unlocked',
-      'One-tap vCard contact saving',
-      'NFC tap analytics in Dashboard',
-      'Zero recurring software fees',
-    ],
   },
 ];

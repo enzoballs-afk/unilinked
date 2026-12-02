@@ -7,6 +7,7 @@ import { CardTapPage } from './pages/CardTapPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LandingPage } from './pages/LandingPage';
 import { NfcTapPage } from './pages/NfcTapPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { PublicPortfolioPage } from './pages/PublicPortfolioPage';
 import { UniversitiesPage } from './pages/UniversitiesPage';
 
@@ -36,6 +37,7 @@ export function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/profile" element={<ProfilePage />} />
           <Route path="/u/:username" element={<PublicPortfolioPage />} />
           <Route path="/c/:cardCode" element={<CardTapPage />} />
           <Route path="/card/:uid" element={<NfcTapPage />} />
