@@ -33,12 +33,13 @@ export interface PostComment {
   avatar_url: string | null;
 }
 
-interface RawAuthorRow {
-  username?: string | null;
-  full_name?: string | null;
-  avatar_url?: string | null;
-  university?: string | null;
-  professional_title?: string | null;
+interface AuthorProfile {
+  id: string;
+  username: string | null;
+  full_name: string | null;
+  avatar_url: string | null;
+  university: string | null;
+  professional_title: string | null;
 }
 
 interface RawPostRow {
@@ -50,7 +51,6 @@ interface RawPostRow {
   likes_count: number | null;
   comments_count: number | null;
   created_at: string;
-  profiles?: RawAuthorRow | RawAuthorRow[] | null;
 }
 
 interface RawCommentRow {
@@ -59,18 +59,40 @@ interface RawCommentRow {
   user_id: string;
   content: string;
   created_at: string;
-  profiles?: RawAuthorRow | RawAuthorRow[] | null;
 }
 
-function unwrapAuthor(
-  profiles: RawAuthorRow | RawAuthorRow[] | null | undefined
-): RawAuthorRow {
-  if (!profiles) return {};
-  return Array.isArray(profiles) ? profiles[0] ?? {} : profiles;
+async function fetchAuthorMap(
+  userIds: string[]
+): Promise<Map<string, AuthorProfile>> {
+  const map = new Map<string, AuthorProfile>();
+  const uniqueIds = Array.from(new Set(userIds.filter(Boolean)));
+  if (uniqueIds.length === 0) return map;
+
+  const sb = requireSupabase();
+  const { data, error } = await sb
+    .from('profiles')
+    .select(
+      'id, username, full_name, avatar_url, university, professional_title'
+    )
+    .in('id', uniqueIds);
+
+  if (error) {
+    console.error('[feedService] Failed to fetch author profiles:', error);
+    return map;
+  }
+
+  ((data ?? []) as AuthorProfile[]).forEach((profile) => {
+    map.set(profile.id, profile);
+  });
+  return map;
 }
 
-function mapPostRow(row: RawPostRow, likedSet: Set<string>): Post {
-  const author = unwrapAuthor(row.profiles);
+function mapPostRow(
+  row: RawPostRow,
+  authors: Map<string, AuthorProfile>,
+  likedSet: Set<string>
+): Post {
+  const author = authors.get(row.user_id);
   return {
     id: row.id,
     user_id: row.user_id,
@@ -80,26 +102,29 @@ function mapPostRow(row: RawPostRow, likedSet: Set<string>): Post {
     likes_count: row.likes_count ?? 0,
     comments_count: row.comments_count ?? 0,
     created_at: row.created_at,
-    username: author.username || 'student',
-    full_name: author.full_name || author.username || 'UniLinked Student',
-    avatar_url: author.avatar_url ?? null,
-    university: author.university ?? null,
-    professional_title: author.professional_title ?? null,
+    username: author?.username || 'student',
+    full_name: author?.full_name || author?.username || 'UniLinked Student',
+    avatar_url: author?.avatar_url ?? null,
+    university: author?.university ?? null,
+    professional_title: author?.professional_title ?? null,
     liked_by_me: likedSet.has(row.id),
   };
 }
 
-function mapCommentRow(row: RawCommentRow): PostComment {
-  const author = unwrapAuthor(row.profiles);
+function mapCommentRow(
+  row: RawCommentRow,
+  authors: Map<string, AuthorProfile>
+): PostComment {
+  const author = authors.get(row.user_id);
   return {
     id: row.id,
     post_id: row.post_id,
     user_id: row.user_id,
     content: row.content,
     created_at: row.created_at,
-    username: author.username || 'student',
-    full_name: author.full_name || author.username || 'UniLinked Student',
-    avatar_url: author.avatar_url ?? null,
+    username: author?.username || 'student',
+    full_name: author?.full_name || author?.username || 'UniLinked Student',
+    avatar_url: author?.avatar_url ?? null,
   };
 }
 
@@ -110,30 +135,42 @@ export async function fetchFeedPosts(currentUserId?: string): Promise<Post[]> {
   const { data, error } = await sb
     .from('posts')
     .select(
-      'id, user_id, content, category, tags, likes_count, comments_count, created_at, profiles(username, full_name, avatar_url, university, professional_title)'
+      'id, user_id, content, category, tags, likes_count, comments_count, created_at'
     )
     .order('created_at', { ascending: false })
     .limit(100);
 
-  if (error) throw error;
-
-  const likedSet = new Set<string>();
-  if (currentUserId && data && data.length > 0) {
-    const postIds = data.map((p) => p.id);
-    const { data: likesData } = await sb
-      .from('post_likes')
-      .select('post_id')
-      .eq('user_id', currentUserId)
-      .in('post_id', postIds);
-
-    (likesData ?? []).forEach((row: { post_id: string }) => {
-      likedSet.add(row.post_id);
-    });
+  if (error) {
+    console.error('[feedService] fetchFeedPosts error:', error);
+    throw new Error(error.message || 'Failed to load posts.');
   }
 
-  return ((data ?? []) as unknown as RawPostRow[]).map((row) =>
-    mapPostRow(row, likedSet)
-  );
+  const rows = (data ?? []) as RawPostRow[];
+  if (rows.length === 0) return [];
+
+  const [authors, likedSet] = await Promise.all([
+    fetchAuthorMap(rows.map((r) => r.user_id)),
+    (async () => {
+      const set = new Set<string>();
+      if (!currentUserId) return set;
+      const postIds = rows.map((p) => p.id);
+      const { data: likesData, error: likesError } = await sb
+        .from('post_likes')
+        .select('post_id')
+        .eq('user_id', currentUserId)
+        .in('post_id', postIds);
+      if (likesError) {
+        console.error('[feedService] fetchFeedPosts likes error:', likesError);
+        return set;
+      }
+      (likesData ?? []).forEach((row: { post_id: string }) => {
+        set.add(row.post_id);
+      });
+      return set;
+    })(),
+  ]);
+
+  return rows.map((row) => mapPostRow(row, authors, likedSet));
 }
 
 export async function createPost(input: {
@@ -152,12 +189,18 @@ export async function createPost(input: {
       tags: input.tags,
     })
     .select(
-      'id, user_id, content, category, tags, likes_count, comments_count, created_at, profiles(username, full_name, avatar_url, university, professional_title)'
+      'id, user_id, content, category, tags, likes_count, comments_count, created_at'
     )
     .single();
 
-  if (error) throw error;
-  return mapPostRow(data as unknown as RawPostRow, new Set());
+  if (error) {
+    console.error('[feedService] createPost error:', error);
+    throw new Error(error.message || 'Failed to create post.');
+  }
+
+  const row = data as RawPostRow;
+  const authors = await fetchAuthorMap([row.user_id]);
+  return mapPostRow(row, authors, new Set());
 }
 
 export async function deletePost(postId: string, userId: string): Promise<void> {
@@ -208,14 +251,19 @@ export async function fetchPostComments(postId: string): Promise<PostComment[]> 
 
   const { data, error } = await sb
     .from('post_comments')
-    .select(
-      'id, post_id, user_id, content, created_at, profiles(username, full_name, avatar_url)'
-    )
+    .select('id, post_id, user_id, content, created_at')
     .eq('post_id', postId)
     .order('created_at', { ascending: true });
 
-  if (error) throw error;
-  return ((data ?? []) as unknown as RawCommentRow[]).map(mapCommentRow);
+  if (error) {
+    console.error('[feedService] fetchPostComments error:', error);
+    throw new Error(error.message || 'Failed to load comments.');
+  }
+
+  const rows = (data ?? []) as RawCommentRow[];
+  if (rows.length === 0) return [];
+  const authors = await fetchAuthorMap(rows.map((r) => r.user_id));
+  return rows.map((row) => mapCommentRow(row, authors));
 }
 
 export async function addPostComment(input: {
@@ -232,26 +280,31 @@ export async function addPostComment(input: {
       user_id: input.userId,
       content: input.content.trim(),
     })
-    .select(
-      'id, post_id, user_id, content, created_at, profiles(username, full_name, avatar_url)'
-    )
+    .select('id, post_id, user_id, content, created_at')
     .single();
 
-  if (error) throw error;
+  if (error) {
+    console.error('[feedService] addPostComment error:', error);
+    throw new Error(error.message || 'Failed to post comment.');
+  }
 
-  const { count } = await sb
-    .from('post_comments')
-    .select('id', { count: 'exact', head: true })
-    .eq('post_id', input.postId);
+  const row = data as RawCommentRow;
+  const [authors, countRes] = await Promise.all([
+    fetchAuthorMap([row.user_id]),
+    sb
+      .from('post_comments')
+      .select('id', { count: 'exact', head: true })
+      .eq('post_id', input.postId),
+  ]);
 
-  const commentsCount = count ?? 1;
+  const commentsCount = countRes.count ?? 1;
   await sb
     .from('posts')
     .update({ comments_count: commentsCount })
     .eq('id', input.postId);
 
   return {
-    comment: mapCommentRow(data as unknown as RawCommentRow),
+    comment: mapCommentRow(row, authors),
     commentsCount,
   };
 }

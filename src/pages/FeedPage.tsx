@@ -109,6 +109,7 @@ export const FeedPage: React.FC = () => {
         setCurrentUserProfile(ownData.profile);
       }
     } catch (err) {
+      console.error('[FeedPage] Failed to load feed:', err);
       setErrorMsg(
         err instanceof Error ? err.message : 'Unable to load the student feed.'
       );
@@ -424,7 +425,7 @@ export const FeedPage: React.FC = () => {
               <p className="mt-1 text-sm text-slate-400">
                 {feedMode === 'my-campus'
                   ? 'No posts from your campus yet. Switch to For You or share the first update!'
-                  : 'Be the first student to share a project or update.'}
+                  : 'No posts yet—be the first to share an update!'}
               </p>
             </div>
           ) : (
