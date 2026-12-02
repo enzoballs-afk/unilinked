@@ -15,8 +15,8 @@ export const CampusCommunitiesSection: React.FC = () => {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeading
           eyebrow="Campus Communities"
-          title="Connect across universities, U-Belt, and Philippine campuses."
-          subtitle="Discover student developers, designers, org leaders, and collaborators by university, course, or shared interests."
+          title="Connect across universities in the Philippines."
+          subtitle="Discover student developers, designers, org leaders, and collaborators across universities and colleges nationwide—by campus, course, or shared interests."
         />
 
         {/* University Groups Showcase */}
@@ -50,7 +50,7 @@ export const CampusCommunitiesSection: React.FC = () => {
                   </p>
 
                   <div className="mt-4 flex flex-wrap gap-1.5">
-                    {schools.slice(0, 6).map((school) => (
+                    {schools.map((school) => (
                       <Link
                         key={school.id}
                         to={`/discover?university=${encodeURIComponent(school.name)}`}
@@ -68,10 +68,10 @@ export const CampusCommunitiesSection: React.FC = () => {
 
                 <div className="mt-6 border-t border-white/[0.08] pt-4">
                   <Link
-                    to={`/universities#${groupInfo.group.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                    to={`/discover?group=${encodeURIComponent(groupInfo.group)}`}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 transition hover:text-white"
                   >
-                    View all {groupInfo.group} campuses
+                    {groupInfo.ctaLabel}
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>

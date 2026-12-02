@@ -11,12 +11,12 @@ export const YEAR_LEVEL_OPTIONS = [
 ] as const;
 
 export const UNIVERSITY_CATALOG: UniversityInfo[] = [
-  // UAAP Universities
+  // Metro Manila Universities
   {
     id: 'up-diliman',
     name: 'University of the Philippines Diliman',
     shortName: 'UP Diliman',
-    group: 'University',
+    group: 'Metro Manila',
     city: 'Quezon City',
     accentHex: '#7B1113',
   },
@@ -24,7 +24,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'admu',
     name: 'Ateneo de Manila University',
     shortName: 'Ateneo',
-    group: 'University',
+    group: 'Metro Manila',
     city: 'Quezon City',
     accentHex: '#1D4ED8',
   },
@@ -32,7 +32,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'dlsu',
     name: 'De La Salle University',
     shortName: 'DLSU',
-    group: 'University',
+    group: 'Metro Manila',
     city: 'Manila',
     accentHex: '#047857',
   },
@@ -40,7 +40,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'ust',
     name: 'University of Santo Tomas',
     shortName: 'UST',
-    group: 'University',
+    group: 'Metro Manila',
     city: 'Manila',
     accentHex: '#CA8A04',
   },
@@ -48,7 +48,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'feu',
     name: 'Far Eastern University',
     shortName: 'FEU',
-    group: 'University',
+    group: 'Metro Manila',
     city: 'Manila',
     accentHex: '#15803D',
   },
@@ -56,7 +56,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'ue',
     name: 'University of the East',
     shortName: 'UE',
-    group: 'University',
+    group: 'Metro Manila',
     city: 'Manila',
     accentHex: '#B91C1C',
   },
@@ -64,7 +64,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'nu',
     name: 'National University',
     shortName: 'NU',
-    group: 'University',
+    group: 'Metro Manila',
     city: 'Manila',
     accentHex: '#1E40AF',
   },
@@ -72,17 +72,17 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'adu',
     name: 'Adamson University',
     shortName: 'Adamson',
-    group: 'University',
+    group: 'Metro Manila',
     city: 'Manila',
     accentHex: '#0284C7',
   },
 
-  // U-Belt Universities & Colleges
+  // Manila & Intramuros Colleges & Universities
   {
     id: 'san-beda',
     name: 'San Beda University',
     shortName: 'San Beda',
-    group: 'U-Belt',
+    group: 'Manila & Intramuros',
     city: 'Manila',
     accentHex: '#991B1B',
   },
@@ -90,7 +90,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'ceu',
     name: 'Centro Escolar University',
     shortName: 'CEU',
-    group: 'U-Belt',
+    group: 'Manila & Intramuros',
     city: 'Manila',
     accentHex: '#BE185D',
   },
@@ -98,7 +98,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'feu-tech',
     name: 'FEU Institute of Technology',
     shortName: 'FEU Tech',
-    group: 'U-Belt',
+    group: 'Manila & Intramuros',
     city: 'Manila',
     accentHex: '#166534',
   },
@@ -106,7 +106,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'tip-manila',
     name: 'Technological Institute of the Philippines',
     shortName: 'TIP Manila',
-    group: 'U-Belt',
+    group: 'Manila & Intramuros',
     city: 'Manila',
     accentHex: '#D97706',
   },
@@ -114,7 +114,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'are',
     name: 'Arellano University',
     shortName: 'Arellano',
-    group: 'U-Belt',
+    group: 'Manila & Intramuros',
     city: 'Manila',
     accentHex: '#2563EB',
   },
@@ -122,7 +122,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'san-sebastian',
     name: 'San Sebastian College – Recoletos',
     shortName: 'SSC-R',
-    group: 'U-Belt',
+    group: 'Manila & Intramuros',
     city: 'Manila',
     accentHex: '#B45309',
   },
@@ -132,7 +132,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'mapua',
     name: 'Mapúa University',
     shortName: 'Mapúa',
-    group: 'Other PH Universities',
+    group: 'Nationwide',
     city: 'Manila / Makati',
     accentHex: '#DC2626',
   },
@@ -140,7 +140,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'pup',
     name: 'Polytechnic University of the Philippines',
     shortName: 'PUP',
-    group: 'Other PH Universities',
+    group: 'Nationwide',
     city: 'Manila',
     accentHex: '#881337',
   },
@@ -148,7 +148,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'tup',
     name: 'Technological University of the Philippines',
     shortName: 'TUP',
-    group: 'Other PH Universities',
+    group: 'Nationwide',
     city: 'Manila',
     accentHex: '#9F1239',
   },
@@ -156,7 +156,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'plm',
     name: 'Pamantasan ng Lungsod ng Maynila',
     shortName: 'PLM',
-    group: 'Other PH Universities',
+    group: 'Nationwide',
     city: 'Manila',
     accentHex: '#1D4ED8',
   },
@@ -164,7 +164,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'benilde',
     name: 'De La Salle–College of Saint Benilde',
     shortName: 'CSB',
-    group: 'Other PH Universities',
+    group: 'Nationwide',
     city: 'Manila',
     accentHex: '#059669',
   },
@@ -172,7 +172,7 @@ export const UNIVERSITY_CATALOG: UniversityInfo[] = [
     id: 'usc',
     name: 'University of San Carlos',
     shortName: 'USC',
-    group: 'Other PH Universities',
+    group: 'Nationwide',
     city: 'Cebu City',
     accentHex: '#15803D',
   },
@@ -182,24 +182,28 @@ export const UNIVERSITY_GROUPS: {
   group: UniversityGroup;
   title: string;
   description: string;
+  ctaLabel: string;
 }[] = [
   {
-    group: 'University',
-    title: 'UAAP Universities',
+    group: 'Metro Manila',
+    title: 'Metro Manila Universities',
     description:
-      'Student builders, designers, researchers, and org leaders across the eight UAAP member campuses.',
+      'Student builders, designers, researchers, and org leaders across campuses in Metro Manila.',
+    ctaLabel: 'Explore Metro Manila campuses',
   },
   {
-    group: 'U-Belt',
-    title: 'U-Belt Universities',
+    group: 'Manila & Intramuros',
+    title: 'Manila Colleges & Universities',
     description:
-      'Engineering, IT, business, and creative students across Manila’s University Belt.',
+      "Engineering, IT, business, and creative student communities across Manila's university districts.",
+    ctaLabel: 'Explore Manila campuses',
   },
   {
-    group: 'Other PH Universities',
+    group: 'Nationwide',
     title: 'Philippine Colleges & Universities',
     description:
       'Growing student communities across Metro Manila, Luzon, Visayas, and Mindanao.',
+    ctaLabel: 'Explore all PH campuses',
   },
 ];
 
@@ -210,7 +214,7 @@ export function inferUniversityGroup(universityName: string): UniversityGroup | 
       u.shortName.toLowerCase() === universityName.trim().toLowerCase()
   );
   if (match) return match.group;
-  return universityName.trim() ? 'Other PH Universities' : '';
+  return universityName.trim() ? 'Nationwide' : '';
 }
 
 export function getUniversityAccent(universityName?: string): string {

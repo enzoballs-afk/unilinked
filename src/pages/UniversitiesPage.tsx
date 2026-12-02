@@ -46,9 +46,9 @@ export const UniversitiesPage: React.FC = () => {
             Explore participating Philippine campuses.
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-slate-400">
-            Browse student communities across UAAP, U-Belt, and Philippine
-            universities and colleges. Select any school to view published
-            student portfolios.
+            Browse student communities across Metro Manila, Luzon, Visayas, and
+            Mindanao universities and colleges. Select any school to view
+            published student portfolios.
           </p>
           <p className="mt-3 text-[11px] text-slate-500">
             University names indicate student-reported campus affiliation only and do not imply official university endorsement.

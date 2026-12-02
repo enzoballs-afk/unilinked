@@ -30,7 +30,7 @@ export const FEATURES: FeatureItem[] = [
       'Highlight your university, degree program, year level, and campus organizations in a clean profile built for students.',
     badge: 'Campus Ready',
     iconName: 'user',
-    previewHint: 'UAAP · U-Belt · PH Colleges',
+    previewHint: 'Metro Manila · Luzon · Visayas · Mindanao',
   },
   {
     id: 'project-showcase',
@@ -149,7 +149,7 @@ export const SAMPLE_STUDENT_PREVIEWS = [
   {
     name: 'Maya Santos',
     university: 'UP Diliman',
-    group: 'UAAP',
+    group: 'Metro Manila',
     course: 'BS Computer Science · 3rd Year',
     bio: 'Full-stack student developer building campus tools and civic-tech hackathon projects.',
     skills: ['React', 'TypeScript', 'PostgreSQL'],
@@ -158,7 +158,7 @@ export const SAMPLE_STUDENT_PREVIEWS = [
   {
     name: 'Rafael Mendoza',
     university: 'UST',
-    group: 'UAAP',
+    group: 'Metro Manila',
     course: 'BS Architecture · 4th Year',
     bio: 'Exploring sustainable urban housing, BIM modeling, and spatial visualization.',
     skills: ['AutoCAD', 'Rhino 3D', 'Urban Design'],
@@ -167,7 +167,7 @@ export const SAMPLE_STUDENT_PREVIEWS = [
   {
     name: 'Camille Reyes',
     university: 'FEU Tech',
-    group: 'U-Belt',
+    group: 'Manila & Intramuros',
     course: 'BS Information Technology · 2nd Year',
     bio: 'Student product designer & org media lead crafting mobile-first community apps.',
     skills: ['Figma', 'UI Systems', 'Tailwind CSS'],
@@ -232,7 +232,7 @@ export const PRICING_TIERS: PricingTier[] = [
     id: 'student-card',
     name: 'Student NFC Card',
     tagline:
-      'Affordable one-time NFC card purchase built for UAAP, U-Belt, and PH students.',
+      'Affordable one-time NFC card purchase built for college and university students.',
     price: '₱499',
     priceLabel: 'One-time card purchase',
     badge: 'Student Edition',

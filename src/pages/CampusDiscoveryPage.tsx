@@ -12,7 +12,11 @@ import {
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { Button } from '../components/ui/Button';
-import { getUniversityAccent, UNIVERSITY_CATALOG } from '../data/universities';
+import {
+  getUniversityAccent,
+  inferUniversityGroup,
+  UNIVERSITY_CATALOG,
+} from '../data/universities';
 import { fetchPublishedStudents } from '../lib/portfolioService';
 import { isSupabaseConfigured } from '../lib/supabase';
 import type { ProfileRecord } from '../types';
@@ -28,13 +32,18 @@ export const CampusDiscoveryPage: React.FC = () => {
   const [universityFilter, setUniversityFilter] = useState(
     searchParams.get('university') ?? ''
   );
+  const [groupFilter, setGroupFilter] = useState(
+    searchParams.get('group') ?? ''
+  );
   const [courseFilter, setCourseFilter] = useState('');
   const [tagFilter, setTagFilter] = useState('');
 
   useEffect(() => {
     const paramUni = searchParams.get('university') ?? '';
+    const paramGroup = searchParams.get('group') ?? '';
     const paramQ = searchParams.get('q') ?? '';
     setUniversityFilter(paramUni);
+    setGroupFilter(paramGroup);
     setQuery(paramQ);
   }, [searchParams]);
 
@@ -91,6 +100,7 @@ export const CampusDiscoveryPage: React.FC = () => {
   const filteredStudents = useMemo(() => {
     const q = query.trim().toLowerCase();
     const uni = universityFilter.trim().toLowerCase();
+    const grp = groupFilter.trim().toLowerCase();
     const course = courseFilter.trim().toLowerCase();
     const tag = tagFilter.trim().toLowerCase();
 
@@ -105,6 +115,13 @@ export const CampusDiscoveryPage: React.FC = () => {
       const matchesUni =
         !uni || (student.university ?? '').toLowerCase() === uni;
 
+      const resolvedGroup = (
+        inferUniversityGroup(student.university ?? '') ||
+        student.university_group ||
+        ''
+      ).toLowerCase();
+      const matchesGroup = !grp || resolvedGroup === grp;
+
       const matchesCourse =
         !course || (student.course ?? '').toLowerCase().includes(course);
 
@@ -116,13 +133,23 @@ export const CampusDiscoveryPage: React.FC = () => {
       const matchesTag =
         !tag || allTags.some((item) => item.includes(tag));
 
-      return matchesQuery && matchesUni && matchesCourse && matchesTag;
+      return (
+        matchesQuery && matchesUni && matchesGroup && matchesCourse && matchesTag
+      );
     });
-  }, [students, query, universityFilter, courseFilter, tagFilter]);
+  }, [
+    students,
+    query,
+    universityFilter,
+    groupFilter,
+    courseFilter,
+    tagFilter,
+  ]);
 
   const clearFilters = () => {
     setQuery('');
     setUniversityFilter('');
+    setGroupFilter('');
     setCourseFilter('');
     setTagFilter('');
     setSearchParams({});
@@ -216,11 +243,12 @@ export const CampusDiscoveryPage: React.FC = () => {
           />
         </div>
 
-        {(query || universityFilter || courseFilter || tagFilter) && (
+        {(query || universityFilter || groupFilter || courseFilter || tagFilter) && (
           <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
             <span>
               Showing {filteredStudents.length} of {students.length} published
               student{students.length === 1 ? '' : 's'}
+              {groupFilter ? ` · ${groupFilter}` : ''}
             </span>
             <button
               type="button"
